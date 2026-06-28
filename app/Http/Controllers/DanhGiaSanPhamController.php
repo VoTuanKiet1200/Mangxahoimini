@@ -37,12 +37,10 @@ class DanhGiaSanPhamController extends Controller
     {
         $danhGia = DanhGiaSanPham::findOrFail($id);
 
-        // Chỉ người tạo hoặc admin được xóa
         if (Auth::id() !== $danhGia->user_id && Auth::user()->role !== 'admin') {
             return back()->with('error', 'Bạn không có quyền xóa đánh giá này.');
         }
 
-        // Xóa file ảnh (nếu có)
         if ($danhGia->hinh_anh && Storage::disk('public')->exists($danhGia->hinh_anh)) {
             Storage::disk('public')->delete($danhGia->hinh_anh);
         }

@@ -1,5 +1,6 @@
 @extends('layouts.app')
 <link rel="stylesheet" href="{{ asset('public/css/taonhom.css') }}">
+
 @section('title', 'Tạo nhóm mới')
 
 @section('content')

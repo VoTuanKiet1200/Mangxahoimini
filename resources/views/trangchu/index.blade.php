@@ -1,14 +1,12 @@
 @extends('layouts.app')
 
 @section('title', 'Trang chủ')
-
+<link rel="icon" type="image/png" href="{{ asset('public/uploads/icons/metamini.png?v=3') }}">
 <link rel="stylesheet" href="{{ asset('public/css/like.css') }}">
 <link rel="stylesheet" href="{{ asset('public/css/binhluan.css') }}">
 <link rel="stylesheet" href="{{ asset('public/css/chat.css') }}">
 @section('content')
 <div class="feed">
-
-
     @auth
 
     <div class="post-box1">
@@ -39,100 +37,19 @@
 
 
 
-    @foreach($baiviets as $post)
-    <div class="post-box" data-post-id="{{ $post->id }}">
-
-        <div class="post-header">
-            <a href="{{ route('user.show', $post->user->id) }}"
-                style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
-
-                <img src="{{ $post->user->anh_dai_dien 
-        ? asset('storage/app/public/' . $post->user->anh_dai_dien) 
-        : asset('public/uploads/default.png') }}"
-                    class="avatar-bv"
-                    alt="{{ $post->user->name ?? $post->user->username }}">
-
-                <strong>{{ $post->user->name ?? $post->user->username }}</strong>
-            </a>
-
-
-            <span class="ngay-tao">{{ \Carbon\Carbon::parse($post->ngay_dang)->format('d/m/Y') }}</span>
-
-
-            @if(Auth::id() === $post->user->id)
-            <div class="xoa_bd">
-                <form method="POST" action="{{ route('baiviet.destroy', $post->id) }}"
-                    onsubmit="return confirm('Bạn có chắc muốn xóa bài viết này không?')" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn_xoabd" type="submit"><i class="bi bi-trash-fill"></i></button>
-                </form>
-            </div>
-            @endif
-        </div>
-
-        <p>{{ $post->noi_dung }}</p>
-        @if($post->sanPham)
-        <p>
-            <a class="linksp" href="{{ route('sanpham.chitiet', $post->sanPham->id) }}" target="_blank">
-                <i class="bi bi-link"></i> Đi tới sản phẩm
-            </a>
-        </p>
-        @endif
-
-
-        @if($post->hinh_anh)
-        @php
-        $images = $post->hinh_anh ?? [];
-        $count = count($images);
-        $displayCount = $count > 4 ? 4 : $count;
-        $wrapperClass = 'image-gallery ';
-        if ($count === 1) $wrapperClass .= 'count-1';
-        elseif ($count === 2) $wrapperClass .= 'count-2';
-        elseif ($count === 3) $wrapperClass .= 'count-3';
-        elseif ($count === 4) $wrapperClass .= 'count-4';
-        else $wrapperClass .= 'count-5plus';
-        @endphp
-
-        <div class="{{ $wrapperClass }}">
-            @for($i = 0; $i < $displayCount; $i++)
-                <div class="image-item">
-                <img src="{{ asset('storage/app/public/' . $images[$i]) }}" alt="Ảnh bài viết">
-                @if($i === 3 && $count > 4)
-                <div class="more-overlay">+{{ $count - 4 }}</div>
-                @endif
-        </div>
-        @endfor
+    <div id="post-container">
+        @foreach($baiviets as $post)
+        @include('trangchu.partials.card', ['post' => $post])
+        @endforeach
     </div>
-    @endif
 
-
-
-
-    @if($post->video)
-    <div class="video-wrapper">
-        <video class="auto-play-video" controls muted>
-            <source src="{{ asset('storage/app/public/' . $post->video) }}" type="video/mp4">
-        </video>
+    <div id="post-loading" style="text-align:center; padding:20px; display:none;">
+        <img src="{{ asset('public/loading/loading.gif') }}" width="40">
     </div>
-    @endif
-
-
-
-
-    @include('luotthich.reaction', ['post' => $post])
-
-
-
-</div>
-@endforeach
-
-@endauth
-
-
-@guest
-<div class="post-box">Vui lòng đăng nhập để xem bảng tin.</div>
-@endguest
+    @endauth
+    @guest
+    <div class="post-box">Vui lòng đăng nhập để xem bảng tin.</div>
+    @endguest
 
 </div>
 @endsection
@@ -181,14 +98,14 @@
 
 <script>
     document.addEventListener('click', function(e) {
-        // Kiểm tra nếu phần tử được click là ảnh trong .image-item
+
         if (e.target.matches('.image-item img')) {
             const postBox = e.target.closest('.post-box');
             if (!postBox) return;
 
             const postId = postBox.dataset.postId;
 
-            // ✅ Chuyển hướng bằng route của Laravel (render sẵn trong Blade)
+
             const baseUrl = "{{ route('baiviet.chitiet', ':id') }}".replace(':id', postId);
             window.location.href = baseUrl;
         }
@@ -197,20 +114,16 @@
 
 <script>
     document.addEventListener('click', function(e) {
-        // Kiểm tra xem người dùng có click vào video không
+
         if (e.target.matches('.auto-play-video')) {
             const postBox = e.target.closest('.post-box');
             if (!postBox) return;
 
             const postId = postBox.dataset.postId;
-
-            // ✅ Không chuyển trang nếu người dùng click vào thanh điều khiển video
             const video = e.target;
             const rect = video.getBoundingClientRect();
-            const clickInControls = e.clientY > rect.bottom - 45; // vùng controls cao khoảng 45px
+            const clickInControls = e.clientY > rect.bottom - 45;
             if (clickInControls) return;
-
-            // ✅ Điều hướng đến trang chi tiết video
             window.location.href = "{{ url('baiviet') }}/" + postId;
         }
     });
@@ -222,7 +135,7 @@
         const errorMsg = document.getElementById('errorMsg');
 
         if (hinhAnhInput && fileCount) {
-            // Hiển thị số ảnh khi thay đổi
+
             hinhAnhInput.addEventListener('change', function() {
                 const files = hinhAnhInput.files;
                 if (!files) {
@@ -230,26 +143,19 @@
                     return;
                 }
 
-                // Ví dụ: giới hạn số file (nếu cần)
                 const MAX_FILES = 10;
                 if (files.length > MAX_FILES) {
                     if (errorMsg) {
                         errorMsg.style.display = 'block';
                         errorMsg.textContent = `Chỉ được chọn tối đa ${MAX_FILES} ảnh`;
                     }
-                    // optional: bạn có thể reset input nếu vượt quá
-                    // hinhAnhInput.value = '';
-                    // fileCount.textContent = '';
+
                     return;
                 } else {
                     if (errorMsg) {
                         errorMsg.style.display = 'none';
                     }
                 }
-
-                // Nếu muốn hiển thị tên các file (bỏ comment nếu cần)
-                // const names = Array.from(files).map(f => f.name).join(', ');
-                // fileCount.textContent = `${files.length} ảnh đã chọn: ${names}`;
 
                 fileCount.textContent = files.length + (files.length > 1 ? ' ảnh đã chọn' : ' ảnh đã chọn');
             });
@@ -270,10 +176,95 @@
         }
     });
 </script>
+<script>
+    let offset = 10;
+
+    let isLoading = false;
+    let stopLoading = false;
+
+    const PAGE_SIZE = 10;
+    const MAX_POSTS_IN_DOM = 40;
+
+    async function loadMorePosts() {
+        if (isLoading || stopLoading) return;
+
+        isLoading = true;
+        const loadingEl = document.getElementById('post-loading');
+        const container = document.getElementById('post-container');
+
+        loadingEl.style.display = 'block';
+
+        try {
+            const res = await fetch("{{ url('baiviet/load-more') }}?offset=" + offset);
+            if (!res.ok) {
+                throw new Error('Lỗi mạng: ' + res.status);
+            }
+
+            const data = await res.json();
+
+
+            if (!data || data.count === 0) {
+                stopLoading = true;
+                loadingEl.innerHTML = "<p style='color:#888;'>Bạn đã xem hết bài viết</p>";
+                return;
+            }
+
+            container.insertAdjacentHTML('beforeend', data.html);
+
+            if (window.initAutoPlay) {
+                window.initAutoPlay(container);
+            }
+            offset += (data.count ?? PAGE_SIZE);
+            while (container.children.length > MAX_POSTS_IN_DOM) {
+                container.removeChild(container.firstElementChild);
+            }
+
+        } catch (err) {
+            console.error(err);
+
+
+        } finally {
+
+            if (!stopLoading) {
+                loadingEl.style.display = 'none';
+            }
+            isLoading = false;
+        }
+    }
+
+
+    window.addEventListener('scroll', () => {
+        if (stopLoading || isLoading) return;
+
+        const scrollPos = window.innerHeight + window.scrollY;
+        const docHeight = document.documentElement.scrollHeight;
+
+
+        if (scrollPos >= docHeight - 600) {
+            loadMorePosts();
+        }
+    });
+</script>
+
+<script>
+    function toggleContent(btn) {
+        const p = btn.previousElementSibling;
+        const full = p.getAttribute('data-full');
+
+        if (!btn.dataset.expanded) {
+            p.textContent = full;
+            btn.textContent = 'Thu gọn';
+            btn.dataset.expanded = 'true';
+        } else {
+            p.textContent = full.substring(0, 150) + '...';
+            btn.textContent = 'Xem thêm';
+            btn.removeAttribute('data-expanded');
+        }
+    }
+</script>
 
 <script src="{{ asset('public/js/story.js') }}"></script>
 <script src="{{ asset('public/js/like.js') }}"></script>
-<meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="route-comment-store" content="{{ route('binhluan.store') }}">
 <meta name="route-comment-list" content="{{ url('binhluan') }}">
 <script src="{{ asset('public/js/binhluan.js') }}"></script>

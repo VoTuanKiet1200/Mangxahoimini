@@ -11,22 +11,23 @@ class LuotThich extends Model
 
     protected $table = 'luot_thich';
     protected $primaryKey = 'id';
-    // bảng không có created_at, updated_at
 
     protected $fillable = [
         'user_id',
         'bai_viet_id',
+        'san_pham_id',
         'cam_xuc',
         'ngay_thich',
     ];
 
-    // Quan hệ: Lượt thích thuộc về 1 bài viết
     public function baiViet()
     {
         return $this->belongsTo(BaiViet::class, 'bai_viet_id', 'id');
     }
-
-    // Quan hệ: Lượt thích thuộc về 1 user
+    public function sanPham()
+    {
+        return $this->belongsTo(SanPham::class, 'san_pham_id', 'id');
+    }
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'id');

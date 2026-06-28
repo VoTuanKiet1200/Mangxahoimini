@@ -11,7 +11,7 @@ class TimkiemController extends Controller
 {
     public function index(Request $request)
     {
-        $keyword = trim($request->input('q')); // loại bỏ khoảng trắng thừa
+        $keyword = trim($request->input('q'));
         $users = collect();
 
         if (!empty($keyword)) {
@@ -22,10 +22,8 @@ class TimkiemController extends Controller
                     ->orWhere('username', 'LIKE', "%{$keyword}%");
             })
                 ->where('id', '!=', $authId)
-                ->distinct() // tránh trùng lặp
-                ->get()
+                ->distinct()->get()
                 ->map(function ($user) use ($authId) {
-                    // Kiểm tra quan hệ kết bạn
                     $relation = DB::table('ket_ban')
                         ->where(function ($q) use ($authId, $user) {
                             $q->where('user_id', $authId)
@@ -37,7 +35,6 @@ class TimkiemController extends Controller
                         })
                         ->first();
 
-                    // Thêm trạng thái bạn bè vào user
                     $user->friend_status = $relation->trang_thai ?? null;
                     return $user;
                 });

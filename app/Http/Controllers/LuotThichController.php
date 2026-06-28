@@ -3,95 +3,154 @@
 namespace App\Http\Controllers;
 
 use App\Models\LuotThich;
+use App\Models\BaiViet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LuotThichController extends Controller
 {
-    /**
-     * Xử lý thêm hoặc đổi cảm xúc cho bài viết.
-     */
-    public function store(Request $request, $baiVietId)
+    public function store(Request $request, $id)
     {
-        // Nếu chưa đăng nhập
         if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Bạn cần đăng nhập để thả cảm xúc.');
+            return redirect()->route('login')
+                ->with('error', 'Bạn cần đăng nhập để thả cảm xúc.');
         }
 
         $userId = Auth::id();
-        $camXuc = $request->input('cam_xuc', 'like'); // Mặc định là "like"
+        $camXuc = $request->input('cam_xuc', 'like');
+        $sanPhamId = $request->input('san_pham_id', null);
 
-        // Kiểm tra người này đã thả cảm xúc cho bài viết này chưa
-        $existing = LuotThich::where('bai_viet_id', $baiVietId)
+        if ($sanPhamId !== null) {
+
+            $existing = LuotThich::where('san_pham_id', $sanPhamId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if ($existing) {
+                if ($existing->cam_xuc !== $camXuc) {
+                    $existing->update(['cam_xuc' => $camXuc]);
+                    $trangThai = 'updated';
+                } else {
+                    $trangThai = 'nochange';
+                }
+            } else {
+                LuotThich::create([
+                    'san_pham_id' => $sanPhamId,
+                    'user_id'     => $userId,
+                    'cam_xuc'     => $camXuc,
+                ]);
+                $trangThai = 'added';
+            }
+
+            if ($request->ajax()) {
+                $tatCa = LuotThich::where('san_pham_id', $sanPhamId)->get();
+                $tong = $tatCa->count();
+                $top3 = $tatCa->groupBy('cam_xuc')->map->count()->sortDesc()->take(3);
+
+                return response()->json([
+                    'success' => true,
+                    'trang_thai' => $trangThai,
+                    'cam_xuc' => $camXuc,
+                    'tong' => $tong,
+                    'top3' => $top3,
+                ]);
+            }
+
+            return back();
+        }
+
+
+        $post = BaiViet::find($id);
+        $sanPhamIdTuPost = $post->san_pham_id ?? null;
+
+        $existing = LuotThich::where('bai_viet_id', $id)
             ->where('user_id', $userId)
             ->first();
 
-        $trangThai = '';
-
         if ($existing) {
             if ($existing->cam_xuc !== $camXuc) {
-                // Nếu chọn cảm xúc khác => cập nhật
-                $existing->update(['cam_xuc' => $camXuc]);
+                $existing->update([
+                    'cam_xuc' => $camXuc,
+                    'san_pham_id' => $sanPhamIdTuPost
+                ]);
                 $trangThai = 'updated';
             } else {
-                // Cùng cảm xúc thì giữ nguyên, không làm gì
                 $trangThai = 'nochange';
             }
         } else {
-            // Nếu chưa từng thả => tạo mới
             LuotThich::create([
-                'bai_viet_id' => $baiVietId,
-                'user_id' => $userId,
-                'cam_xuc' => $camXuc,
+                'bai_viet_id' => $id,
+                'san_pham_id' => $sanPhamIdTuPost,
+                'user_id'     => $userId,
+                'cam_xuc'     => $camXuc,
             ]);
             $trangThai = 'added';
         }
 
-        // Trả về AJAX response
         if ($request->ajax()) {
-            // Lấy toàn bộ cảm xúc của bài viết
-            $tatCa = LuotThich::where('bai_viet_id', $baiVietId)->get();
-            $tongCamXuc = $tatCa->count();
-
-            // Nhóm và đếm từng loại cảm xúc
-            $demCamXuc = $tatCa->groupBy('cam_xuc')->map->count()->toArray();
-            arsort($demCamXuc);
-            $top3CamXuc = array_slice($demCamXuc, 0, 3, true);
+            $tatCa = LuotThich::where('bai_viet_id', $id)->get();
+            $tong = $tatCa->count();
+            $top3 = $tatCa->groupBy('cam_xuc')->map->count()->sortDesc()->take(3);
 
             return response()->json([
                 'success' => true,
                 'trang_thai' => $trangThai,
                 'cam_xuc' => $camXuc,
-                'tong' => $tongCamXuc,
-                'top3' => $top3CamXuc,
+                'tong' => $tong,
+                'top3' => $top3,
             ]);
         }
 
         return back();
     }
+
+
     public function destroy($id)
     {
+        $userId = Auth::id();
+        $sanPhamId = request('san_pham_id');
+        if ($sanPhamId !== null) {
+
+            $like = LuotThich::where('san_pham_id', $sanPhamId)
+                ->where('user_id', $userId)
+                ->first();
+
+            if ($like) $like->delete();
+
+            if (request()->ajax()) {
+                $tatCa = LuotThich::where('san_pham_id', $sanPhamId)->get();
+                $tong = $tatCa->count();
+                $top3 = $tatCa->groupBy('cam_xuc')->map->count()->sortDesc()->take(3);
+
+                return response()->json([
+                    'success' => true,
+                    'trang_thai' => 'deleted',
+                    'tong' => $tong,
+                    'top3' => $top3,
+                ]);
+            }
+
+            return back();
+        }
+
         $like = LuotThich::where('bai_viet_id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id', $userId)
             ->first();
 
         if ($like) {
             $like->delete();
         }
 
-        // Trả về JSON nếu là AJAX
         if (request()->ajax()) {
-            $tongCamXuc = LuotThich::where('bai_viet_id', $id)->count();
-            $demCamXuc = LuotThich::where('bai_viet_id', $id)->get()
-                ->groupBy('cam_xuc')->map->count()->toArray();
-            arsort($demCamXuc);
-            $top3CamXuc = array_slice($demCamXuc, 0, 3, true);
+            $tatCa = LuotThich::where('bai_viet_id', $id)->get();
+            $tong = $tatCa->count();
+            $top3 = $tatCa->groupBy('cam_xuc')->map->count()->sortDesc()->take(3);
 
             return response()->json([
-                'success' => true,
+                'success'    => true,
                 'trang_thai' => 'deleted',
-                'tong' => $tongCamXuc,
-                'top3' => $top3CamXuc,
+                'tong'       => $tong,
+                'top3'       => $top3,
             ]);
         }
 

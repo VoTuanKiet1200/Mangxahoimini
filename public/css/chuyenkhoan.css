@@ -1,0 +1,69 @@
+#bank-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+#bank-overlay .bank-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    width: 95%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+    animation: fadeIn 0.25s ease;
+    position: relative;
+}
+
+#bank-overlay h4 {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+#bank-overlay p {
+    margin: 6px 0;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+#bank-overlay img {
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+#bank-overlay .close-btn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #666;
+}
+
+#bank-overlay .close-btn:hover {
+    color: #000;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Prevent background scroll */
+body.modal-open {
+    overflow: hidden;
+}

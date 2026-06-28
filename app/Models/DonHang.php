@@ -21,14 +21,11 @@ class DonHang extends Model
         'trang_thai',
     ];
 
-    // 🧩 Quan hệ tới người dùng
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // 📦 Quan hệ tới chi tiết đơn hàng
-    // 📦 Quan hệ tới chi tiết đơn hàng
     public function chiTietDonHang()
     {
         return $this->hasMany(ChiTietDonHang::class, 'don_hang_id');
@@ -39,7 +36,6 @@ class DonHang extends Model
     }
 
 
-    // 💰 Quan hệ tới thanh toán
     public function thanhToan()
     {
         return $this->hasOne(ThanhToan::class, 'don_hang_id');

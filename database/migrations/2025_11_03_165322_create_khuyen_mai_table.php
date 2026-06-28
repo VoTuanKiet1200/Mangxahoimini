@@ -10,16 +10,17 @@ return new class extends Migration
     {
         Schema::create('khuyen_mai', function (Blueprint $table) {
             $table->id();
+
             $table->foreignId('doanh_nghiep_id')
                 ->constrained('doanh_nghiep')
                 ->onDelete('cascade');
             $table->string('ten_khuyen_mai');
-            $table->enum('loai_ap_dung', ['san_pham', 'loai_san_pham'])
-                ->default('san_pham');
             $table->decimal('muc_giam', 5, 2)
                 ->default(0)
                 ->check('muc_giam >= 0 AND muc_giam <= 100');
-            $table->unsignedBigInteger('doi_tuong_id');
+            $table->foreignId('san_pham_id')
+                ->constrained('san_pham')
+                ->onDelete('cascade');
             $table->dateTime('ngay_bat_dau');
             $table->dateTime('ngay_ket_thuc');
             $table->enum('trang_thai', ['hoat_dong', 'het_han'])

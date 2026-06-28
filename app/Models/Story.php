@@ -11,8 +11,7 @@ class Story extends Model
 
     protected $table = 'story';
     protected $primaryKey = 'id';
-    public $timestamps = false; // bảng không có created_at, updated_at
-
+    public $timestamps = false;
     protected $fillable = [
         'user_id',
         'noi_dung',
@@ -22,7 +21,6 @@ class Story extends Model
     ];
 
 
-    // Story thuộc về 1 User
     public function user()
     {
         return $this->belongsTo(User::class);

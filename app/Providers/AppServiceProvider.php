@@ -30,18 +30,13 @@ class AppServiceProvider extends ServiceProvider
 
             $userId = Auth::id();
 
-            /* ===================================================
-             * 1️⃣ Lời mời kết bạn (người khác gửi tới mình, trạng thái "chờ")
-             * =================================================== */
             $requests = KetBan::where('ban_be_id', $userId)
                 ->where('trang_thai', 'cho')
                 ->with('user')
                 ->orderBy('ngay_ket_ban', 'desc')
+                ->limit(3)
                 ->get();
 
-            /* ===================================================
-             * 2️⃣ Gợi ý bạn bè thông minh
-             * =================================================== */
 
 
             $connectedIds = KetBan::where('user_id', $userId)
@@ -53,11 +48,11 @@ class AppServiceProvider extends ServiceProvider
                         ->pluck('ban_be_id')
                 )
                 ->unique()
-                ->push($userId) // loại chính mình
+                ->push($userId)
                 ->values()
                 ->toArray();
 
-            // ✅ Lấy danh sách bạn bè của tôi (đã chấp nhận)
+
             $myFriends = KetBan::where(function ($q) use ($userId) {
                 $q->where('user_id', $userId)
                     ->orWhere('ban_be_id', $userId);
@@ -70,14 +65,14 @@ class AppServiceProvider extends ServiceProvider
                 ->unique()
                 ->values();
 
-            // ✅ Nếu chưa có bạn bè → gợi ý ngẫu nhiên
+
             if ($myFriends->isEmpty()) {
                 $suggestions = User::where('id', '!=', $userId)
                     ->inRandomOrder()
                     ->limit(4)
                     ->get();
             } else {
-                // ✅ Tìm “bạn của bạn”
+
                 $mutualIds = KetBan::where(function ($q) use ($myFriends) {
                     $q->whereIn('user_id', $myFriends)
                         ->orWhereIn('ban_be_id', $myFriends);
@@ -92,14 +87,14 @@ class AppServiceProvider extends ServiceProvider
                     ->diff([$userId])
                     ->values();
 
-                // ✅ Ưu tiên “bạn của bạn” trước
+
                 $suggestions = User::whereIn('id', $mutualIds)
                     ->whereNotIn('id', $connectedIds)
                     ->inRandomOrder()
                     ->limit(4)
                     ->get();
 
-                // ✅ Nếu chưa đủ 4 người, thêm người cùng khu vực hoặc random
+
                 if ($suggestions->count() < 4) {
                     $myAddress = Auth::user()->dia_chi;
 
@@ -121,7 +116,7 @@ class AppServiceProvider extends ServiceProvider
                     $suggestions = $suggestions->merge($extra);
                 }
 
-                // ✅ Tính số “bạn chung” cho từng người gợi ý
+
                 $suggestions = $suggestions->map(function ($user) use ($myFriends) {
                     $userFriendIds = KetBan::where('trang_thai', 'chap_nhan')
                         ->where(function ($q) use ($user) {
@@ -141,9 +136,6 @@ class AppServiceProvider extends ServiceProvider
                     ->values();
             }
 
-            /* ===================================================
-             * 3️⃣ Danh sách bạn bè (đã chấp nhận)
-             * =================================================== */
             $friends = KetBan::where(function ($q) use ($userId) {
                 $q->where('user_id', $userId)
                     ->orWhere('ban_be_id', $userId);
@@ -154,8 +146,8 @@ class AppServiceProvider extends ServiceProvider
                 ->map(function ($fr) use ($userId) {
                     $banbe = $fr->user_id == $userId ? $fr->banBe : $fr->user;
 
-                    // 🔹 Lấy tin nhắn gần nhất giữa tôi và bạn
-                    $lastMessage = \App\Models\TinNhan::where(function ($q) use ($userId, $banbe) {
+
+                    $lastMessage = TinNhan::where(function ($q) use ($userId, $banbe) {
                         $q->where('nguoi_gui_id', $userId)
                             ->where('nguoi_nhan_id', $banbe->id);
                     })
@@ -164,16 +156,16 @@ class AppServiceProvider extends ServiceProvider
                                 ->where('nguoi_nhan_id', $userId);
                         })
                         ->latest('ngay_gui')
-                        ->select('ngay_gui') // ✅ chỉ lấy thời gian, giảm tải
+                        ->select('ngay_gui')
                         ->first();
 
-                    // 🔹 Gắn thông tin bổ sung
+
                     $fr->banbe = $banbe;
                     $fr->last_message_time = $lastMessage ? $lastMessage->ngay_gui : null;
                     return $fr;
                 })
                 ->sortByDesc(function ($fr) {
-                    // Nếu chưa có tin nhắn, đưa xuống cuối
+
                     return $fr->last_message_time ?? \Carbon\Carbon::createFromTimestamp(0);
                 })
                 ->values();
@@ -181,18 +173,15 @@ class AppServiceProvider extends ServiceProvider
             $view->with(compact('requests', 'suggestions', 'friends'));
         });
 
-        // 🕓 Cấu hình múi giờ + ngôn ngữ
+
         date_default_timezone_set('Asia/Ho_Chi_Minh');
         Carbon::setLocale('vi');
 
-        // 🧩 Phân quyền admin
+
         Gate::define('access-admin', function (User $user) {
             return $user->role === 'admin';
         });
     }
 
-    public function register()
-    {
-        //
-    }
+    public function register() {}
 }

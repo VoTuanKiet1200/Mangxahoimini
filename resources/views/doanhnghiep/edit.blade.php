@@ -1,120 +1,174 @@
 @extends('doanhnghiep.quanly')
 
 @section('quanly')
-<style>
-    .dark-mode .edit-container {
-        background: #292929ff;
-    }
+<link rel="stylesheet" href="{{ asset('public/css/dnthongtinedit.css') }}">
 
-    .dark-mode .edit-container h2,
-    .dark-mode form label {
-        color: #ffffffff;
-    }
+<div class="dnedit-wrapper">
 
-    .edit-container {
-        max-width: 800px;
-        margin: 40px auto;
-        background: #fff;
-        padding: 40px;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        font-family: Arial, sans-serif;
-    }
-
-    .edit-container h2 {
-        text-align: center;
-        color: #2c3e50;
-        margin-bottom: 30px;
-    }
-
-    form label {
-        font-weight: bold;
-        color: #2c3e50;
-        display: block;
-        margin-bottom: 5px;
-    }
-
-    form input,
-    form textarea {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        font-size: 15px;
-    }
-
-    form input[type="file"] {
-        padding: 5px;
-    }
-
-    .logo-preview {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .logo-preview img {
-        width: 100px;
-        height: 100px;
-        object-fit: cover;
-        border-radius: 10px;
-        border: 2px solid #eee;
-    }
-
-    button {
-        background-color: #2e3d4dff;
-        color: white;
-        border: none;
-        padding: 12px 20px;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-        width: 100%;
-    }
-
-    button:hover {
-        background-color: #5a7694ff;
-    }
-</style>
-
-<div class="edit-container">
-    <h2>Chỉnh sửa thông tin cửa hàng</h2>
-
-    <form action="{{ route('doanhnghiep.update', $doanhNghiep->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        @method('PUT')
-
-        <div class="logo-preview">
-            <label>Logo hiện tại:</label><br>
-            @if($doanhNghiep->logo)
-            <img src="{{ asset('public/storage/' . $doanhNghiep->logo) }}" alt="Logo cửa hàng">
-            @else
-            <img src="https://via.placeholder.com/100x100.png?text=No+Logo" alt="No logo">
-            @endif
+    <div class="dnedit-card dnedit-header-card">
+        <div class="dnedit-header-left">
+            <h2 class="dnedit-title">
+                <i class="bi bi-building-gear"></i>
+                Chỉnh sửa thông tin cửa hàng
+            </h2>
+            <p class="dnedit-subtitle">
+                Cập nhật logo, thông tin liên hệ và tài khoản ngân hàng phục vụ thanh toán.
+            </p>
         </div>
+        <div class="dnedit-header-right">
+            <a href="{{ route('doanhnghiep.thongtin') }}" class="dnedit-btn-back">
+                ← Quay lại tổng quan
+            </a>
+        </div>
+    </div>
 
-        <label for="logo">Cập nhật logo mới:</label>
-        <input type="file" name="logo" id="logo" accept="image/*">
+    @if ($errors->any())
+    <div class="dnedit-alert dnedit-alert-error">
+        <strong>Đã có lỗi:</strong>
+        <ul>
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
 
-        <label for="ten_cua_hang">Tên cửa hàng:</label>
-        <input type="text" name="ten_cua_hang" id="ten_cua_hang"
-            value="{{ old('ten_cua_hang', $doanhNghiep->ten_cua_hang) }}"
-            readonly
-            style="background-color:#f8f9fa; cursor:not-allowed;">
+    @if (session('error'))
+    <div class="dnedit-alert dnedit-alert-error">{{ session('error') }}</div>
+    @endif
+    @if (session('success'))
+    <div class="dnedit-alert dnedit-alert-success">{{ session('success') }}</div>
+    @endif
 
+    <div class="dnedit-card">
+        <form action="{{ route('doanhnghiep.update', $doanhNghiep->id) }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="dnedit-form">
+            @csrf
+            @method('PUT')
 
-        <label for="mo_ta">Mô tả:</label>
-        <textarea name="mo_ta" id="mo_ta" rows="4">{{ old('mo_ta', $doanhNghiep->mo_ta) }}</textarea>
+            <div class="dnedit-grid">
 
-        <label for="dia_chi">Địa chỉ:</label>
-        <input type="text" name="dia_chi" id="dia_chi" value="{{ old('dia_chi', $doanhNghiep->dia_chi) }}">
+                <div class="dnedit-col">
+                    <h3 class="dnedit-section-title">Thông tin cửa hàng</h3>
 
-        <label for="so_dien_thoai">Số điện thoại:</label>
-        <input type="text" name="so_dien_thoai" id="so_dien_thoai" value="{{ old('so_dien_thoai', $doanhNghiep->so_dien_thoai) }}">
+                    <div class="dnedit-form-group">
+                        <label for="ten_cua_hang">Tên cửa hàng</label>
+                        <input
+                            type="text"
+                            id="ten_cua_hang"
+                            name="ten_cua_hang"
+                            value="{{ old('ten_cua_hang', $doanhNghiep->ten_cua_hang) }}"
+                            readonly
+                            class="dnedit-input readonly"
+                            title="Không thể chỉnh sửa tên cửa hàng">
+                    </div>
 
-        <button type="submit">Lưu thay đổi</button>
-    </form>
+                    <div class="dnedit-form-group">
+                        <label for="mo_ta">Mô tả</label>
+                        <textarea
+                            id="mo_ta"
+                            name="mo_ta"
+                            rows="4"
+                            class="dnedit-textarea"
+                            placeholder="Giới thiệu ngắn gọn về cửa hàng, sản phẩm, điểm mạnh...">{{ old('mo_ta', $doanhNghiep->mo_ta) }}</textarea>
+                    </div>
+
+                    <div class="dnedit-form-group">
+                        <label for="dia_chi">Địa chỉ</label>
+                        <input
+                            type="text"
+                            id="dia_chi"
+                            name="dia_chi"
+                            class="dnedit-input"
+                            value="{{ old('dia_chi', $doanhNghiep->dia_chi) }}"
+                            placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                    </div>
+
+                    <div class="dnedit-form-group">
+                        <label for="so_dien_thoai">Số điện thoại</label>
+                        <input
+                            type="text"
+                            id="so_dien_thoai"
+                            name="so_dien_thoai"
+                            class="dnedit-input"
+                            value="{{ old('so_dien_thoai', $doanhNghiep->so_dien_thoai) }}">
+                    </div>
+                </div>
+
+                <div class="dnedit-col">
+                    <h3 class="dnedit-section-title">Logo & tài khoản ngân hàng</h3>
+
+                    <div class="dnedit-logo-block">
+                        <span class="dnedit-logo-label">Logo hiện tại</span>
+                        <div class="dnedit-logo-preview">
+                            @if($doanhNghiep->logo)
+                            <img src="{{ asset('public/storage/' . $doanhNghiep->logo) }}" alt="Logo cửa hàng">
+                            @else
+                            <img src="https://via.placeholder.com/100x100.png?text=No+Logo" alt="No logo">
+                            @endif
+                        </div>
+
+                        <label for="logo" class="dnedit-upload-label">Cập nhật logo mới</label>
+                        <input
+                            type="file"
+                            id="logo"
+                            name="logo"
+                            class="dnedit-input-file"
+                            accept="image/*">
+                        <small class="dnedit-help-text">
+                            Nên dùng ảnh vuông (1:1), kích thước &lt; 2MB, định dạng JPG/PNG.
+                        </small>
+                    </div>
+
+                    <div class="dnedit-bank-block">
+                        <div class="dnedit-form-group">
+                            <label for="ngan_hang">Ngân hàng (viết tắt, in hoa)</label>
+                            <input
+                                type="text"
+                                id="ngan_hang"
+                                name="ngan_hang"
+                                class="dnedit-input"
+                                placeholder="Ví dụ: VCB, MB, ACB"
+                                value="{{ old('ngan_hang', $doanhNghiep->ngan_hang) }}">
+                        </div>
+
+                        <div class="dnedit-form-group">
+                            <label for="so_tai_khoan">Số tài khoản</label>
+                            <input
+                                type="text"
+                                id="so_tai_khoan"
+                                name="so_tai_khoan"
+                                class="dnedit-input"
+                                value="{{ old('so_tai_khoan', $doanhNghiep->so_tai_khoan) }}">
+                        </div>
+
+                        <div class="dnedit-form-group">
+                            <label for="chu_tai_khoan">Chủ tài khoản</label>
+                            <input
+                                type="text"
+                                id="chu_tai_khoan"
+                                name="chu_tai_khoan"
+                                class="dnedit-input"
+                                value="{{ old('chu_tai_khoan', $doanhNghiep->chu_tai_khoan) }}">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dnedit-form-actions">
+                <button type="submit" class="dnedit-btn dnedit-btn-primary">
+                    <i class="bi bi-save-fill"></i>
+                    <span>Lưu thay đổi</span>
+                </button>
+
+                <a href="{{ route('doanhnghiep.thongtin') }}" class="dnedit-btn dnedit-btn-secondary">
+                    Hủy bỏ
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection

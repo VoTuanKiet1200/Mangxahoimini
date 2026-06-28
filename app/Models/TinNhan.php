@@ -11,8 +11,8 @@ class TinNhan extends Model
 
     protected $table = 'tin_nhan';
     protected $primaryKey = 'id';
-    // bảng không có created_at, updated_at
 
+    // Thêm 'loai_tin_nhan' vào $fillable để có thể gán giá trị khi tạo hoặc cập nhật tin nhắn
     protected $fillable = [
         'nguoi_gui_id',
         'nguoi_nhan_id',
@@ -20,15 +20,16 @@ class TinNhan extends Model
         'da_doc',
         'ngay_gui',
         'hinh_anh',
+        'loai_tin_nhan', // Thêm dòng này
     ];
 
-    // Quan hệ: người gửi tin nhắn
+    // Quan hệ với bảng User (người gửi)
     public function nguoiGui()
     {
         return $this->belongsTo(User::class, 'nguoi_gui_id', 'id');
     }
 
-    // Quan hệ: người nhận tin nhắn
+    // Quan hệ với bảng User (người nhận)
     public function nguoiNhan()
     {
         return $this->belongsTo(User::class, 'nguoi_nhan_id', 'id');

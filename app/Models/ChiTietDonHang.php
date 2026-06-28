@@ -17,13 +17,11 @@ class ChiTietDonHang extends Model
         'don_gia',
     ];
 
-    // 🔁 Quan hệ ngược tới đơn hàng
     public function donHang()
     {
         return $this->belongsTo(DonHang::class, 'don_hang_id');
     }
 
-    // 🛍️ Quan hệ tới sản phẩm
     public function sanPham()
     {
         return $this->belongsTo(SanPham::class, 'san_pham_id');

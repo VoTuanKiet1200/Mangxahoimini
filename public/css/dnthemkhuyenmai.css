@@ -1,0 +1,346 @@
+.dark-mode .km-wrapper {
+    background: #0b0b10;
+}
+
+.dark-mode .km-card {
+    background: #181820;
+    border: 1px solid #2b2d3a;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+}
+
+.dark-mode .km-title {
+    color: #f9fafb;
+}
+
+.dark-mode .km-title i {
+    color: #f472b6;
+}
+
+.dark-mode .km-subtitle {
+    color: #9ca3af;
+}
+
+.dark-mode .km-badge-info {
+    background: #111827;
+    border-color: #252632;
+}
+
+.dark-mode .km-badge-info .label {
+    color: #9ca3af;
+}
+
+.dark-mode .km-badge-info .value {
+    color: #60a5fa;
+}
+
+.dark-mode .km-alert-error {
+    background: #450a0a;
+    border-color: #f97373;
+    color: #fecaca;
+}
+
+.dark-mode .km-alert-success {
+    background: #022c22;
+    border-color: #16a34a;
+    color: #bbf7d0;
+}
+
+.dark-mode .km-form-group label {
+    color: #e5e7eb;
+}
+
+.dark-mode .km-form-group input,
+.dark-mode .km-form-group select {
+    background: #020617;
+    border-color: #252632;
+    color: #e5e7eb;
+}
+
+.dark-mode .km-form-group input::placeholder {
+    color: #6b7280;
+}
+
+.dark-mode .km-form-group input:focus,
+.dark-mode .km-form-group select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    background: #020617;
+}
+
+.dark-mode .km-inline-input {
+    background: #020617;
+    border-color: #252632;
+}
+
+.dark-mode .km-inline-input input {
+    color: #e5e7eb;
+}
+
+.dark-mode .km-suffix {
+    background: #374151;
+    color: #e5e7eb;
+}
+
+.dark-mode .km-help-text {
+    color: #9ca3af;
+}
+
+.dark-mode .km-btn-primary {
+    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.55);
+}
+
+.dark-mode .km-btn-ghost {
+    background: transparent;
+    border-color: #2b2d3a;
+    color: #e5e7eb;
+}
+
+.dark-mode .km-btn-ghost:hover {
+    background: #111827;
+}
+
+.km-wrapper {
+    padding: 18px 20px 24px;
+    background: #f3f4f6;
+    border-radius: 16px;
+    min-height: 82vh;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.km-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    margin-bottom: 16px;
+}
+
+.km-header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.km-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.km-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.km-title i {
+    font-size: 22px;
+    color: #ec4899;
+}
+
+.km-subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.km-header-right {
+    display: flex;
+    align-items: center;
+}
+
+.km-badge-info {
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.km-badge-info .label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+
+.km-badge-info .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d4ed8;
+}
+
+.km-alert {
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.km-alert ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+.km-alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.km-alert-success {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.km-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.km-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.km-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.km-form-group input,
+.km-form-group select {
+    border-radius: 9px;
+    border: 1px solid #d1d5db;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+    background: #f9fafb;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.km-form-group input:focus,
+.km-form-group select:focus {
+    border-color: #6366f1;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+
+.km-form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.km-form-row .half {
+    flex: 1 1 0;
+}
+
+.km-form-group-inline .km-inline-item {
+    max-width: 260px;
+}
+
+.km-inline-input {
+    display: flex;
+    align-items: center;
+    background: #f9fafb;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    padding: 2px 2px 2px 10px;
+}
+
+.km-inline-input input {
+    border: none;
+    background: transparent;
+    padding: 6px 4px 6px 0;
+    border-radius: 999px;
+    flex: 1;
+    box-shadow: none;
+}
+
+.km-inline-input input:focus {
+    outline: none;
+}
+
+.km-suffix {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    background: #e5e7eb;
+    border-radius: 999px;
+    padding: 4px 10px;
+    margin-left: 4px;
+}
+
+.km-help-text {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.km-form-actions {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.km-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.km-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.km-btn-primary:hover {
+    opacity: 0.95;
+}
+
+.km-btn-ghost {
+    background: transparent;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+}
+
+.km-btn-ghost:hover {
+    background: #f3f4f6;
+}
+
+@media (max-width: 768px) {
+    .km-wrapper {
+        padding: 12px 10px 16px;
+    }
+
+    .km-header-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .km-form-row {
+        flex-direction: column;
+    }
+}

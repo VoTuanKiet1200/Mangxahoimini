@@ -1,8 +1,9 @@
 @extends('layouts.app')
 <link rel="stylesheet" href="{{ asset('public/css/nhom.css') }}">
+<link rel="icon" type="image/png" href="{{ asset('public/uploads/icons/metamini.png?v=3') }}">
 @section('title', 'Danh sách nhóm của tôi')
 
-@section('content')
+@section('full')
 <div class="container-nhom">
     <h3>DANH SÁCH NHÓM CỦA TÔI</h3>
     @if (!empty($loiMoi) && $loiMoi->isNotEmpty())
@@ -39,7 +40,7 @@
     </div>
     @else
     <a href="{{ route('nhom.create') }}" class="btn-create">+ Tạo nhóm mới</a>
-    <div class="group-grid">
+    <div class="group-grid" data-aos="fade-up">
         @foreach ($dsNhom as $nhom)
         <div class="group-card">
             @if ($nhom->anh_bia)
@@ -98,27 +99,37 @@
 
 <div id="overlayMenu" class="overlay-nhom hidden">
     <div class="overlay-box">
-        <p>Quản lý nhóm</p>
-        <a href="#" id="editLink" class="overlay-item edit">Chỉnh sửa</a>
-        <form id="deleteForm" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa nhóm này không?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="overlay-item delete">Xóa nhóm</button>
-        </form>
+        <p class="overlay-title">Quản lý nhóm</p>
+
+        <div class="overlay-actions">
+            <a href="#" id="editLink" class="overlay-item edit">
+                <i class="bi bi-brush-fill"></i> Chỉnh sửa
+            </a>
+            <form id="deleteForm" method="POST"
+                onsubmit="return confirm('Bạn có chắc muốn xóa nhóm này không?');"
+                class="overlay-form">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="overlay-item delete">
+                    <i class="bi bi-trash-fill"></i> Xóa nhóm
+                </button>
+            </form>
+        </div>
     </div>
 </div>
+
 
 <script>
     let currentGroupId = null;
 
-    // Hàm mở popup + tải danh sách bạn bè
+
     function openInvitePopup(groupId) {
         currentGroupId = groupId;
         const overlay = document.getElementById('inviteOverlaynhom');
         const list = document.getElementById('friendListnhom');
         overlay.style.display = 'flex';
 
-        // Lấy danh sách bạn bè có thể mời (AJAX)
+
         fetch(`{{ url('nhom') }}/${groupId}/danh-sach-moi`)
             .then(res => res.json())
             .then(data => {
@@ -138,7 +149,7 @@
                 });
             });
 
-        // Click ra ngoài để đóng
+
         overlay.addEventListener('click', function(event) {
             if (event.target === overlay) closeInvitePopup();
         });
@@ -195,7 +206,7 @@
         document.getElementById('overlayMenu').classList.remove('show');
     }
 
-    // Click ra ngoài để đóng
+
     window.addEventListener('click', function(e) {
         const overlay = document.getElementById('overlayMenu');
         if (e.target === overlay) closeDropdown();

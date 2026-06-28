@@ -15,7 +15,6 @@ return new class extends Migration
             $table->enum('vai_tro', ['chu_nhom', 'quan_tri_vien', 'thanh_vien'])->default('thanh_vien');
             $table->enum('trang_thai', ['cho_duyet', 'tham_gia', 'bi_chan'])->default('tham_gia');
             $table->timestamp('ngay_tham_gia')->useCurrent();
-
             $table->unique(['nhom_id', 'user_id']);
         });
     }

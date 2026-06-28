@@ -1,34 +1,26 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ==========================
-    // 🖼️ IMAGE OVERLAY
-    // ==========================
     const imageOverlay = document.getElementById("imageOverlay");
     if (imageOverlay) {
         imageOverlay.addEventListener("click", function (e) {
-            // Chỉ đóng khi click ra vùng nền (không phải ảnh hoặc nút)
+
             if (e.target === imageOverlay) {
                 imageOverlay.style.display = "none";
             }
         });
     }
 
-    // ==========================
-    // 💬 COMMENT OVERLAY
-    // ==========================
     const commentOverlay = document.getElementById("commentOverlay");
     if (commentOverlay) {
         commentOverlay.addEventListener("click", function (e) {
             if (e.target === commentOverlay) {
                 commentOverlay.style.display = "none";
-                pauseAllVideos(); // 🔇 Dừng tất cả video đang phát
+                pauseAllVideos();
             }
         });
     }
 
-    // ==========================
-    // ⏸️ HÀM DỪNG TẤT CẢ VIDEO
-    // ==========================
+
     function pauseAllVideos() {
         const videos = document.querySelectorAll("video");
         videos.forEach(video => {
@@ -38,9 +30,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ==========================
-    // 📖 STORY OVERLAY (overlay1)
-    // ==========================
     const storyOverlay = document.getElementById("overlay1");
     if (storyOverlay) {
         storyOverlay.addEventListener("click", function (e) {
@@ -50,9 +39,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ==========================
-    // 📝 KIỂM TRA FORM TRƯỚC KHI ĐĂNG BÀI
-    // ==========================
     const form = document.querySelector('.post-box1 form');
     if (form) {
         form.addEventListener('submit', function (e) {

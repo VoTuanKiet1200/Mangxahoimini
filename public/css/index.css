@@ -99,11 +99,13 @@ html.dark-mode {
 
     padding: 0;
     margin: 0;
+    margin-top: 50px;
 }
 
 .sidebar-left ul li {
-    padding: 12px 0;
+    padding: 12px;
     border-bottom: 1px solid #eee;
+
     border-radius: 5px;
     margin-top: 10px;
     font-size: 16px;
@@ -134,7 +136,7 @@ html.dark-mode {
 
 .sidebar-right {
     position: fixed;
-    margin-top: 10px;
+    margin-top: 20px;
     bottom: 0;
     right: 0;
     width: 350px;
@@ -159,20 +161,19 @@ html.dark-mode {
 
 .container {
     max-width: 1200px;
-    margin: 20px auto;
-    padding: 0 260px;
+    margin: 0px auto;
+    padding: 0px 260px;
+
 
 }
 
-
-
 .feed {
     background: #ffffff;
-    padding: 20px;
+    padding: 20px 0px;
     border-radius: 8px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     width: 70%;
-    margin: 0 auto;
+    margin: 20px auto;
 }
 
 @media (max-width: 1032px) {
@@ -184,16 +185,16 @@ html.dark-mode {
         width: 70%;
         margin: 0;
         margin-left: 50px;
-        border-radius: 0;
+
     }
 }
 
 .post-box {
-    background: white;
+    background: rgb(255, 255, 255);
     padding: 15px;
     margin-bottom: 20px;
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     transition: all 0.3s ease;
 }
 
@@ -206,16 +207,6 @@ textarea {
     resize: vertical;
 }
 
-button {
-    background: #304574;
-    color: white;
-
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: background 0.3s;
-}
 
 
 
@@ -293,9 +284,13 @@ button {
 }
 
 .btn_xoabd {
-    background-color: transparent;
     color: #b95454;
-    border-radius: 0;
+    border-radius: 999px;
+    border: none;
+    font-size: 18px;
+    background-color: #ebebeb;
+    text-align: center;
+    padding: 5px;
 }
 
 .btn_xoabd:hover {
@@ -388,14 +383,22 @@ h4 {
     object-fit: contain;
 }
 
-.auto-play-video {
-    border-radius: 8px;
-    width: 80%;
-    height: auto;
-    max-height: 700px;
+.video-wrapper {
+    width: min(600px, 100%);
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    height: 80%;
+    aspect-ratio: 9 / 16;
+}
+
+.video-wrapper .auto-play-video {
+    width: 100%;
+    height: 100%;
     display: block;
-    margin: 0 auto 10px auto;
-    object-fit: cover;
+    object-fit: contain;
+    background: #000;
 }
 
 .post-box1 {
@@ -610,12 +613,17 @@ h4 {
     padding: 8px 15px;
     font-size: 14px;
     border: none;
-    background-color: #f5f2f2;
+    background-color: #ffffff;
     color: rgb(0, 0, 0);
     border-radius: 5px;
     cursor: pointer;
     transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
 }
+
 
 .post-actions button:hover {
     background-color: #acacac;
@@ -627,15 +635,24 @@ h4 {
 
 .post-actions .comment-btn {
     width: 450px;
-    height: 40px;
+
+
+}
+
+.post-actions .comment-btn i {
+    margin-right: 5px;
+
 }
 
 .post-actions .share-btn {
-    height: 40px;
+    width: 160px;
+
 }
 
 .post-actions .like-btn {
-    height: 40px;
+    width: 160px;
+
+
 }
 
 .like_binhluan {
@@ -878,4 +895,14 @@ h4 {
     background-color: #3f3f3fc4;
     color: #f0b924;
 
+}
+
+.xem-them-btn {
+    color: #607dad;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.xem-them-btn:hover {
+    text-decoration: underline;
 }

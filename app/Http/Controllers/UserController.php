@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
@@ -16,14 +17,10 @@ class UserController extends Controller
         return view('user.index', compact('users'));
     }
 
-    // ------------------------------
-    // 👉 Trang cá nhân
-    // ------------------------------
     public function showProfile()
     {
         $user = Auth::user();
         return view('user.profile', compact('user'));
-        // view resources/views/user/profile.blade.php
     }
 
     public function updateProfile(Request $request)
@@ -45,13 +42,10 @@ class UserController extends Controller
         return redirect()->route('user.profile')->with('success', 'Cập nhật thông tin cá nhân thành công!');
     }
 
-    // ------------------------------
-    // 👉 Ảnh đại diện (giữ nguyên code cũ)
-    // ------------------------------
     public function showAvatarForm()
     {
         $user = Auth::user();
-        return view('user.avatar', compact('user')); // view resources/views/user/avatar.blade.php
+        return view('user.avatar', compact('user'));
     }
 
     public function updateAvatar(Request $request)
@@ -66,15 +60,12 @@ class UserController extends Controller
         }
 
         if ($request->hasFile('anh_dai_dien')) {
-            // Lưu file mới vào thư mục storage/app/public/avatars
             $path = $request->file('anh_dai_dien')->store('avatars', 'public');
 
-            // Xóa ảnh cũ nếu tồn tại
             if ($user->anh_dai_dien && Storage::disk('public')->exists($user->anh_dai_dien)) {
                 Storage::disk('public')->delete($user->anh_dai_dien);
             }
 
-            // Cập nhật đường dẫn trong DB
             $user->anh_dai_dien = $path;
             $user->save();
         }
@@ -87,14 +78,27 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $authId = Auth::id();
 
-        // Lấy bài viết của user này
         $baiviets = $user->baiviets()->latest('ngay_dang')->get();
 
-        // Nếu là chính mình → không cần kiểm tra bạn bè
+        $friends = DB::table('ket_ban')
+            ->join('users', function ($join) use ($user) {
+                $join->on(function ($q) use ($user) {
+                    $q->on('users.id', '=', 'ket_ban.user_id')
+                        ->where('ket_ban.ban_be_id', '=', $user->id);
+                })
+                    ->orOn(function ($q) use ($user) {
+                        $q->on('users.id', '=', 'ket_ban.ban_be_id')
+                            ->where('ket_ban.user_id', '=', $user->id);
+                    });
+            })
+            ->where('ket_ban.trang_thai', 'chap_nhan')
+            ->select('users.id', 'users.name', 'users.username', 'users.anh_dai_dien')
+            ->distinct()
+            ->take(9)->get();
+
         if ($authId === $user->id) {
             $friendStatus = null;
         } else {
-            // Kiểm tra trạng thái kết bạn
             $relation = DB::table('ket_ban')
                 ->where(function ($q) use ($authId, $user) {
                     $q->where('user_id', $authId)
@@ -109,8 +113,9 @@ class UserController extends Controller
             $friendStatus = $relation->trang_thai ?? null;
         }
 
-        return view('user.show', compact('user', 'baiviets', 'friendStatus'));
+        return view('user.show', compact('user', 'baiviets', 'friendStatus', 'friends'));
     }
+
     public function updateCover(Request $request)
     {
         $request->validate([
@@ -125,7 +130,6 @@ class UserController extends Controller
         if ($request->hasFile('anh_bia')) {
             $path = $request->file('anh_bia')->store('anhbia', 'public');
 
-            // Xóa ảnh cũ nếu có
             if ($user->anh_bia && Storage::disk('public')->exists($user->anh_bia)) {
                 Storage::disk('public')->delete($user->anh_bia);
             }
@@ -135,5 +139,27 @@ class UserController extends Controller
         }
 
         return back()->with('success', 'Ảnh bìa đã được cập nhật!');
+    }
+    public function showChangePasswordForm()
+    {
+        return view('auth.change-password');
+    }
+
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'password' => 'required|confirmed|min:6',
+        ]);
+
+        if (!Hash::check($request->current_password, Auth::user()->password)) {
+            return back()->with('error', 'Mật khẩu hiện tại không đúng!');
+        }
+
+        Auth::user()->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        return back()->with('success', 'Đổi mật khẩu thành công!');
     }
 }

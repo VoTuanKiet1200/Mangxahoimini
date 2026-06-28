@@ -1,0 +1,394 @@
+.od2 {
+    max-width: 1600px;
+    margin: 24px auto;
+    padding: 0 14px;
+
+}
+
+.od2-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px
+}
+
+.od2-title {
+    font-size: 24px;
+    font-weight: 800
+}
+
+.od2-sub {
+    color: #6b7280;
+    margin-top: 4px
+}
+
+.od2-back {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    text-decoration: none;
+    color: #111;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff
+}
+
+.od2-alert {
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin: 10px 0;
+    display: flex;
+    gap: 10px;
+    align-items: center
+}
+
+.od2-alert--ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46
+}
+
+.od2-alert--err {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412
+}
+
+.od2-top {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 14px;
+    margin-top: 12px
+}
+
+@media (max-width:900px) {
+    .od2-top {
+        grid-template-columns: 1fr
+    }
+}
+
+.od2-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 40px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .04);
+    margin-bottom: 15px;
+
+}
+
+.od2-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px
+}
+
+.od2-card-title {
+    font-weight: 800
+}
+
+.od2-status {
+    font-weight: 700;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent
+}
+
+.od2-status.is-pending {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e
+}
+
+.od2-status.is-confirmed {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8
+}
+
+.od2-status.is-shipping {
+    background: #ecfeff;
+    border-color: #a5f3fc;
+    color: #155e75
+}
+
+.od2-status.is-delivered {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46
+}
+
+.od2-status.is-canceled {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b
+}
+
+.od2-kv {
+    display: grid;
+    gap: 8px
+}
+
+.od2-kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #374151;
+    background-color: rgb(247, 247, 247);
+    padding: 10px;
+    border-radius: 15px;
+}
+
+.od2-code {
+    letter-spacing: .6px
+}
+
+.od2-progress {
+    margin-top: 12px
+}
+
+.od2-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.od2-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: .5
+}
+
+.od2-step.is-done {
+    opacity: 1
+}
+
+
+.od2-canceled {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 14px
+}
+
+.od2-canceled-title {
+    font-weight: 900
+}
+
+.od2-canceled-sub {
+    color: #7f1d1d;
+    margin-top: 4px
+}
+
+.od2-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap
+}
+
+.od2-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    text-decoration: none;
+    color: #111;
+    cursor: pointer
+}
+
+.od2-btn--danger {
+    border-color: #fecaca;
+    background: #fff1f2;
+    color: #9f1239
+}
+
+.od2-btn--ghost {
+    background: #fff
+}
+
+.od2-addr-name {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.od2-addr-phone {
+    color: #6b7280
+}
+
+.od2-addr-line {
+    color: #374151;
+    margin-top: 6px
+}
+
+.od2-sum {
+    display: grid;
+    gap: 10px
+}
+
+.od2-sum-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #374151
+}
+
+.od2-divider {
+    height: 1px;
+    background: #e5e7eb
+}
+
+.od2-sum-total {
+    font-size: 16px
+}
+
+.is-red {
+    color: #dc2626
+}
+
+.od2-card--items {
+    margin-top: 14px
+}
+
+.od2-items {
+    display: grid;
+    gap: 10px
+}
+
+.od2-item {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid #eef2f7;
+    border-radius: 16px
+}
+
+.od2-item-img img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #f3f4f6
+}
+
+.od2-item-name {
+    font-weight: 800
+}
+
+.od2-item-meta {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 4px
+}
+
+.od2-dot {
+    margin: 0 6px
+}
+
+.od2-progress {
+    margin-top: 14px;
+}
+
+/* container steps */
+.od2-steps {
+    --count: 4;
+    /* số bước */
+    --line-y: 28px;
+    /* vị trí đường ngang (giữa dot) */
+    --line-h: 6px;
+    /* độ dày đường */
+    --line-radius: 999px;
+    --done: #96db16;
+    /* màu xanh giống dot done */
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    gap: 10px;
+    padding-top: 2px;
+}
+
+/* đường nền xám */
+.od2-steps::before {
+    content: "";
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    top: var(--line-y);
+    height: var(--line-h);
+    background: #e5e7eb;
+    border-radius: var(--line-radius);
+    z-index: 0;
+}
+
+/* đường active xanh: tới đúng tâm dot bước hiện tại */
+.od2-steps::after {
+    content: "";
+    position: absolute;
+    top: var(--line-y);
+    height: var(--line-h);
+    left: 120px;
+    width: calc((100% - 240px) * (var(--active) / (var(--count) - 1)));
+    background: var(--done);
+    border-radius: var(--line-radius);
+    z-index: 0;
+}
+
+/* step item */
+.od2-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 1;
+    /* bỏ mờ */
+}
+
+/* dot */
+.od2-step-dot {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #6b7280;
+}
+
+
+.od2-step.is-done .od2-step-dot {
+    background-color: #96db16;
+    color: #ffffff;
+}
+
+
+
+/* label */
+.od2-step-label {
+    font-size: 12px;
+    color: #111;
+    font-weight: 700;
+    text-align: center;
+}

@@ -1,6 +1,6 @@
 @extends('layouts.app')
-
-@section('content')
+<link rel="stylesheet" href="{{ asset('public/css/dsloimoi.css') }}">
+@section('full')
 <div class="containerdslm">
     <h2>Tất cả lời mời kết bạn</h2>
 
@@ -31,5 +31,3 @@
     @endforelse
 </div>
 @endsection
-
-<link rel="stylesheet" href="{{ asset('public/css/dsloimoi.css') }}">

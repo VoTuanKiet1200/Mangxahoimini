@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\KhuyenMai;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class SanPham extends Model
 {
@@ -14,12 +15,14 @@ class SanPham extends Model
     protected $fillable = [
         'doanh_nghiep_id',
         'ten_san_pham',
+        'ten_san_pham_slug',
         'mo_ta',
         'hinh_anh',
         'gia',
         'so_luong',
         'trang_thai',
         'loai_id',
+        'da_ban',
 
     ];
 
@@ -47,19 +50,18 @@ class SanPham extends Model
     }
     public function khuyenMaiHienTai()
     {
-        return $this->hasOne(KhuyenMai::class, 'doi_tuong_id')
-            ->where('loai_ap_dung', 'san_pham')
+        return $this->hasOne(KhuyenMai::class, 'san_pham_id')
             ->where('trang_thai', 'hoat_dong')
-            ->whereDate('ngay_bat_dau', '<=', now())
-            ->whereDate('ngay_ket_thuc', '>=', now());
+            ->where('ngay_bat_dau', '<=', now())
+            ->where('ngay_ket_thuc', '>=', now());
     }
 
-    // ✅ Giá sau khi giảm
     public function getGiaSauKhuyenMaiAttribute()
     {
         $km = $this->khuyenMaiHienTai()->first();
         return $km ? round($this->gia * (1 - $km->muc_giam / 100), 0) : $this->gia;
     }
+
     public function getTrungBinhSaoAttribute()
     {
         return $this->danhGia()->avg('so_sao');
@@ -76,5 +78,17 @@ class SanPham extends Model
     public function bai_viet()
     {
         return $this->hasMany(BaiViet::class, 'san_pham_id');
+    }
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($sanPham) {
+            $sanPham->ten_san_pham_slug = Str::slug($sanPham->ten_san_pham);
+        });
+
+        static::updating(function ($sanPham) {
+            $sanPham->ten_san_pham_slug = Str::slug($sanPham->ten_san_pham);
+        });
     }
 }

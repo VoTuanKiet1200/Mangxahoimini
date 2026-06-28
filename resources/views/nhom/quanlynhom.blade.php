@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="group-container">
-    <h2>Quản lý nhóm: {{ $nhom->ten_nhom }}</h2>
+    <h2>Quản lý thành viên: {{ $nhom->ten_nhom }}</h2>
     <p><strong>Chủ nhóm:</strong> {{ $nhom->chuNhom->name }}</p>
     <hr>
 

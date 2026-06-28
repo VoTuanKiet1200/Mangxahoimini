@@ -1,0 +1,567 @@
+.dark-mode .dninfo-wrapper {
+    background: #0b0b10;
+}
+
+.dark-mode .dninfo-header-card {
+    background: #181820;
+    border-color: #252632;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    color: #e5e7eb;
+}
+
+.dark-mode .dninfo-title {
+    color: #f9fafb;
+}
+
+.dark-mode .dninfo-title i {
+    color: #38bdf8;
+}
+
+.dark-mode .dninfo-subtitle {
+    color: #9ca3af;
+}
+
+.dark-mode .dninfo-pill {
+    background: #111118;
+    border: 1px solid #252632;
+}
+
+.dark-mode .dninfo-pill .label {
+    color: #9ca3af;
+}
+
+.dark-mode .dninfo-pill .value {
+    color: #facc15;
+}
+
+.dark-mode .dninfo-pill.muted .value {
+    color: #4ade80;
+}
+
+.dark-mode .dninfo-card {
+    background: #181820;
+    border-color: #252632;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+}
+
+.dark-mode .dninfo-card-title {
+    color: #f9fafb;
+}
+
+.dark-mode .dninfo-card-title i {
+    color: #38bdf8;
+}
+
+.dark-mode .dninfo-card-subtitle {
+    color: #9ca3af;
+}
+
+.dark-mode .dninfo-status-badge.hoat_dong {
+    background: #064e3b;
+    color: #bbf7d0;
+    border-color: #22c55e;
+}
+
+.dark-mode .dninfo-status-badge.tam_khoa {
+    background: #451a03;
+    color: #fed7aa;
+    border-color: #facc15;
+}
+
+.dark-mode .dninfo-status-badge.cho_duyet {
+    background: #0b1120;
+    color: #bfdbfe;
+    border-color: #38bdf8;
+}
+
+.dark-mode .dninfo-row {
+    border-bottom-color: #252632;
+}
+
+.dark-mode .dninfo-label {
+    color: #9ca3af;
+}
+
+.dark-mode .dninfo-value {
+    color: #e5e7eb;
+}
+
+.dark-mode .dninfo-edit-btn {
+    background: #111827;
+    border-color: #252632;
+    color: #f9fafb;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+}
+
+.dark-mode .dninfo-edit-btn:hover {
+    background: #020617;
+}
+
+.dark-mode .dninfo-logo-wrap {
+    background: #020617;
+    border-color: #252632;
+}
+
+.dark-mode .dninfo-logo-img {
+    background: #020617;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+}
+
+.dark-mode .dninfo-logo-placeholder {
+    color: #6b7280;
+}
+
+.dark-mode .dninfo-logo-placeholder i {
+    color: #9ca3af;
+}
+
+.dark-mode .dninfo-full-card {
+    background: #020617;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.dark-mode .dninfo-bank-body {
+    background: linear-gradient(135deg, #020617, #0f172a);
+}
+
+.dark-mode .dninfo-bank-side {
+    background: #111118;
+    border-color: #252632;
+}
+
+.dark-mode .dninfo-side-title {
+    color: #f9fafb;
+}
+
+.dark-mode .dninfo-side-text,
+.dark-mode .dninfo-side-list,
+.dark-mode .dninfo-side-list li {
+    color: #e5e7eb;
+}
+
+
+
+.dninfo-wrapper {
+
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+}
+
+.dninfo-header-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.dninfo-header-left,
+.dninfo-header-right {
+    position: relative;
+    z-index: 1;
+}
+
+.dninfo-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #202020;
+}
+
+.dninfo-title i {
+    font-size: 22px;
+    color: #38bdf8;
+}
+
+.dninfo-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #d1d5db;
+}
+
+.dninfo-header-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.dninfo-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(236, 236, 236, 0.993);
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 120px;
+    backdrop-filter: blur(14px);
+}
+
+.dntong {
+    background: rgba(239, 255, 225, 0.993);
+    border: 1px solid rgb(133, 158, 87);
+
+}
+
+.sptong {
+    background: rgba(255, 244, 221, 0.993);
+    border: 1px solid rgb(197, 171, 100);
+}
+
+.dninfo-pill .label {
+    font-size: 11px;
+    color: #4e4e4e;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+.dninfo-pill .value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #222222;
+    text-align: center;
+}
+
+.dninfo-pill.muted .value {
+    color: #2c2c2c;
+}
+
+.dninfo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+    gap: 18px;
+}
+
+.dninfo-full-card {
+    grid-column: 1 / -1;
+}
+
+.dninfo-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 16px 18px 18px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.dninfo-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.dninfo-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dninfo-card-title i {
+    font-size: 18px;
+    color: #2563eb;
+}
+
+.dninfo-card-subtitle {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.dninfo-status-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dninfo-status-badge.hoat_dong {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #22c55e;
+}
+
+.dninfo-status-badge.tam_khoa {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #facc15;
+}
+
+.dninfo-status-badge.cho_duyet {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #38bdf8;
+}
+
+.dninfo-body {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dninfo-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #e5e7eb;
+}
+
+.dninfo-row:last-child {
+    border-bottom: none;
+}
+
+.dninfo-label {
+    font-size: 13px;
+    color: #6b7280;
+    min-width: 120px;
+}
+
+.dninfo-value {
+    font-size: 13px;
+    color: #111827;
+    text-align: right;
+}
+
+.dninfo-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.dninfo-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #111827;
+    color: #f9fafb;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+}
+
+.dninfo-edit-btn i {
+    font-size: 14px;
+}
+
+.dninfo-edit-btn:hover {
+    background: #0f172a;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.45);
+    transform: translateY(-1px);
+}
+
+.dninfo-logo-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.dninfo-logo-wrap {
+    margin-top: 8px;
+    border-radius: 14px;
+    padding: 14px;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+}
+
+.dninfo-logo-img {
+    max-width: 100%;
+    max-height: 140px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 6px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.dninfo-logo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.dninfo-logo-placeholder i {
+    font-size: 28px;
+}
+
+.dninfo-full-card {
+    margin-top: 18px;
+    padding: 24px 20px;
+    border-radius: 18px;
+    background: #f9fafb;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+
+.dninfo-bank-row-cols {
+    margin-top: 14px;
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+}
+
+.dninfo-bank-body {
+    flex: 1;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0f172a, #1f2937);
+    color: #e5e7eb;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+}
+
+.dninfo-bank-number {
+    position: relative;
+    z-index: 1;
+
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+    margin: 0;
+    text-transform: uppercase;
+    color: #ffcb5b;
+}
+
+.dninfo-bank-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    align-self: flex-end;
+    text-align: right;
+}
+
+.dninfo-bank-footer .dninfo-bank-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.dninfo-bank-footer .label {
+    color: #9ca3af;
+}
+
+.dninfo-bank-footer .value1 {
+    color: #e6ff5a;
+    font-weight: 500;
+}
+
+.dninfo-bank-side {
+    flex: 2;
+    padding: 18px 18px 16px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.dninfo-side-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 8px;
+}
+
+.dninfo-side-text {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.dninfo-side-list {
+    padding-left: 18px;
+    margin: 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.dninfo-side-list li {
+    margin-bottom: 10px;
+
+}
+
+
+@media (max-width: 768px) {
+    .dninfo-bank-row-cols {
+        flex-direction: column;
+    }
+}
+
+
+
+@media (max-width: 992px) {
+    .dninfo-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dninfo-wrapper {
+        padding: 16px 10px 24px;
+    }
+
+    .dninfo-header-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .dninfo-card {
+        padding: 14px 14px 16px;
+    }
+
+    .dninfo-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dninfo-value {
+        text-align: left;
+    }
+
+    .dninfo-header-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+}

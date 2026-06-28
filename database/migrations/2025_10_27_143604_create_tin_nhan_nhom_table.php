@@ -19,11 +19,9 @@ return new class extends Migration
             $table->string('anh')->nullable();
             $table->timestamp('ngay_gui')->useCurrent();
             $table->timestamps();
-            // Khóa ngoại
             $table->foreign('nhom_id')
                 ->references('id')->on('nhom')
                 ->onDelete('cascade');
-
             $table->foreign('nguoi_gui_id')
                 ->references('id')->on('users')
                 ->onDelete('cascade');

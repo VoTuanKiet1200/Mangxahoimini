@@ -10,7 +10,7 @@
         </a>
         @forelse($requests as $req)
         <a href="{{ route('user.show', $req->user->id) }}" style="text-decoration: none;">
-            <div class=" invite-item">
+            <div class="invite-item">
                 <img src="{{ $req->user->anh_dai_dien 
                         ? asset('storage/app/public/' . $req->user->anh_dai_dien) 
                         : asset('public/uploads/default.png') }}"
@@ -57,9 +57,6 @@
                     <br><small class="mutual-count">({{ $sg->mutual_count }} bạn chung)</small>
                     @endif
                 </p>
-
-
-
                 <form method="POST" action="{{ route('ketban.send', $sg->id) }}">
                     @csrf
                     <button type="submit" class="btn-add-friend">Kết bạn</button>
@@ -96,12 +93,14 @@
             </li>
 
             @empty
-            <li class="friend-item">Bạn chưa có bạn bè nào</li>
+            <li class="friend-item-none">Bạn chưa có bạn bè nào</li>
             @endforelse
         </ul>
     </div>
 </aside>
+
 @include('tinnhan.chatbox')
+
 <div id="themeOverlay" class="theme-overlay hidden">
     <div class="theme-content">
         <h3>Chọn ảnh nền chat</h3>
@@ -131,14 +130,13 @@
                 <img src="{{ asset('storage/app/public/chat-backgrounds/bg5.jpg') }}" class="preset-bg">
                 <figcaption>Lâu đài</figcaption>
             </figure>
-
         </div>
     </div>
 </div>
 
 <script>
     document.addEventListener("DOMContentLoaded", () => {
-        // Container để chứa tất cả các hộp chat
+
         const chatContainer = document.createElement("div");
         chatContainer.id = "chatContainer";
         Object.assign(chatContainer.style, {
@@ -151,9 +149,10 @@
         });
         document.body.appendChild(chatContainer);
 
-        window.chatContainer = chatContainer; // cho các script khác dùng
+        window.chatContainer = chatContainer;
     });
 </script>
+
 <script>
     window.loadChatMessages = function(chatMessages, friendId) {
         fetch(`{{ url('tin-nhan') }}/${friendId}`)
@@ -163,15 +162,11 @@
                 const isNearBottom =
                     chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 100;
 
-                // ⚡ Chỉ cập nhật nếu khác nội dung
                 if (chatMessages.innerHTML.trim() !== html.trim()) {
                     chatMessages.innerHTML = html;
-
-                    // ✅ Chỉ auto scroll nếu đang ở gần cuối
                     if (isNearBottom) {
                         chatMessages.scrollTop = chatMessages.scrollHeight;
                     } else {
-                        // Giữ nguyên vị trí cuộn cũ nếu người dùng đang xem tin nhắn cũ
                         chatMessages.scrollTop = currentScroll;
                     }
                 }
@@ -188,7 +183,6 @@
         chatBox.style.setProperty("--my-chat-color", color);
         chatColorInput.value = color;
 
-        // Hiển ảnh nền nếu có
         if (data.background) {
             chatMessages.style.backgroundImage = `url(${data.background})`;
             chatMessages.style.backgroundSize = "cover";
@@ -198,6 +192,7 @@
         }
     };
 </script>
+
 <script>
     window.createChatBox = function(friendId, name, avatar) {
         const existing = document.querySelector(`.chat-box[data-id="${friendId}"]`);
@@ -232,7 +227,7 @@
         chatFriendId.value = friendId;
         chatContainer.appendChild(chatBox);
 
-        // Lấy màu chat
+
         fetch(`{{ url('lay-mau-chat') }}/${friendId}`)
             .then(res => res.json())
             .then(data => applyChatStyle(chatBox, chatMessages, chatColorInput, data))
@@ -240,19 +235,10 @@
                 color: "#0084ff"
             }));
 
-        // Gọi load messages
+
         loadChatMessages(chatMessages, friendId);
-        const interval = setInterval(() => {
-            if (!document.body.contains(chatBox)) {
-                clearInterval(interval);
-                return;
-            }
-            loadChatMessages(chatMessages, friendId);
-        }, 5000);
 
 
-        // Lưu các biến cho script khác
-        chatBox.dataset.interval = interval;
         window.setupChatEvents(chatBox, {
             friendId,
             chatMessages,
@@ -270,10 +256,13 @@
         });
     };
 </script>
+
 <script>
     window.setupChatEvents = function(chatBox, refs) {
         const {
             friendId,
+            friendName,
+            friendAvatar,
             chatMessages,
             chatInput,
             chatForm,
@@ -288,7 +277,20 @@
             chatOverlay
         } = refs;
 
-        // === Preview ảnh gửi ===
+
+        const btnCall = chatBox.querySelector("#btnCall");
+        const btnVideoCall = chatBox.querySelector("#btnVideoCall");
+
+        if (btnCall) {
+            btnCall.onclick = () => startCall(friendId, false, friendName, friendAvatar);
+        }
+
+        if (btnVideoCall) {
+            btnVideoCall.onclick = () => startCall(friendId, true, friendName, friendAvatar);
+        }
+
+
+
         const chooseImage = chatBox.querySelector("#chooseImage");
         const cancelPreview = chatBox.querySelector("#cancelPreview");
 
@@ -308,7 +310,7 @@
             preview.classList.add("hidden");
         });
 
-        // === Gửi tin nhắn ===
+
         chatForm.addEventListener("submit", e => {
             e.preventDefault();
             const msg = chatInput.value.trim();
@@ -329,7 +331,7 @@
                 })
                 .then(res => res.status === 204 ? "" : res.text())
                 .then(html => {
-                    if (html.trim()) {
+                    if (html && html.trim()) {
                         chatMessages.insertAdjacentHTML("beforeend", html);
                         chatMessages.scrollTop = chatMessages.scrollHeight;
                     }
@@ -340,7 +342,7 @@
                 });
         });
 
-        // === Màu chat ===
+
         chatColorInput.addEventListener("input", () => {
             const color = chatColorInput.value;
             chatBox.style.setProperty("--my-chat-color", color);
@@ -357,23 +359,17 @@
             });
         });
 
-        // === Ảnh nền (chủ đề chat) ===
+
         const openThemeSelector = chatBox.querySelector("#openThemeSelector");
         if (openThemeSelector) {
             openThemeSelector.addEventListener("click", () => {
-                console.log("Mở overlay chọn chủ đề cho friend:", friendId);
                 const themeOverlay = document.getElementById("themeOverlay");
+                if (!themeOverlay) return;
 
-                if (!themeOverlay) {
-                    console.error("Không tìm thấy #themeOverlay");
-                    return;
-                }
 
-                // Hiện overlay
                 themeOverlay.classList.remove("hidden");
                 themeOverlay.style.display = "flex";
 
-                // 👉 Click ra ngoài để đóng overlay
                 const overlayClickHandler = (e) => {
                     if (e.target === themeOverlay) {
                         themeOverlay.classList.add("hidden");
@@ -383,13 +379,10 @@
                 };
                 themeOverlay.addEventListener("click", overlayClickHandler);
 
-                // Nút Đóng
 
-                // Gán click cho từng ảnh nền
                 themeOverlay.querySelectorAll(".preset-bg").forEach(bg => {
                     bg.onclick = () => {
                         const url = bg.src;
-                        console.log("Ảnh nền được chọn:", url);
 
                         chatMessages.style.backgroundImage = `url(${url})`;
                         chatMessages.style.backgroundSize = "cover";
@@ -429,7 +422,6 @@
                             })
                             .then(r => console.log("Đã xóa ảnh nền:", r.status));
 
-                        // Ẩn overlay
                         const themeOverlay = document.getElementById("themeOverlay");
                         themeOverlay.classList.add("hidden");
                         themeOverlay.style.display = "none";
@@ -438,13 +430,12 @@
             });
         }
 
-        // === Đóng hộp chat ===
+
         chatClose.addEventListener("click", () => {
-            clearInterval(chatBox.dataset.interval);
             chatBox.remove();
         });
 
-        // === Hiện / ẩn tùy chọn ===
+
         chatOptions.addEventListener("click", e => {
             e.stopPropagation();
             chatOverlay.classList.toggle("show");
@@ -456,6 +447,7 @@
         });
     };
 </script>
+
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(".friend-item").forEach(item => {
@@ -474,12 +466,12 @@
         });
     });
 </script>
+
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const overlay = document.getElementById("imagechatOverlay");
         const overlayImg = document.getElementById("overlayImgchat");
 
-        // Khi click vào ảnh trong tin nhắn
         document.body.addEventListener("click", (e) => {
             const target = e.target;
             if (target.classList.contains("chat-img")) {
@@ -488,7 +480,6 @@
             }
         });
 
-        // Khi click ra ngoài ảnh thì tắt overlay
         overlay.addEventListener("click", (e) => {
             if (e.target === overlay) {
                 overlay.style.display = "none";
@@ -497,54 +488,8 @@
         });
     });
 </script>
+
 <script>
-    // 🟢 Hàm kiểm tra tin nhắn mới
-    function kiemTraTinMoi() {
-        fetch('{{ url("kiemtra-tinnhan-moi") }}', {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest' // Laravel hiểu đây là AJAX
-                }
-            })
-            .then(res => {
-                // Nếu bị logout (trả về 401 hoặc redirect HTML)
-                if (!res.ok || res.headers.get('content-type')?.includes('text/html')) {
-                    console.warn('Người dùng chưa đăng nhập hoặc session hết hạn.');
-                    clearInterval(window._tinNhanInterval);
-                    return [];
-                }
-                return res.json();
-            })
-            .then(data => {
-                if (!Array.isArray(data)) return; // tránh lỗi nếu không phải JSON
-
-                document.querySelectorAll('.friend-item').forEach(item => {
-                    const friendId = parseInt(item.dataset.friendId);
-                    let bell = item.querySelector('.chat-bell');
-
-                    if (data.includes(friendId)) {
-                        if (!bell) {
-                            bell = document.createElement('i');
-                            bell.className = 'bi bi-bell-fill chat-bell';
-                            item.appendChild(bell);
-                        }
-                        duaBanLenDau(friendId);
-                    } else if (bell) {
-                        bell.remove();
-                    }
-                });
-            })
-            .catch(err => {
-                console.error('Lỗi fetch tin nhắn:', err);
-                clearInterval(window._tinNhanInterval);
-            });
-    }
-
-    // 🟢 Chỉ chạy nếu người dùng đang đăng nhập
-    @if(Auth::check())
-    window._tinNhanInterval = setInterval(kiemTraTinMoi, 2000); // 3 giây là hợp lý
-    @endif
-
-    // 🟢 Khi mở chat, đánh dấu đã đọc
     function moChat(friendId) {
         fetch('{{ url("danhdau-dadoc") }}/' + friendId, {
                 headers: {
@@ -559,6 +504,7 @@
             .catch(err => console.error('Lỗi đánh dấu đã đọc:', err));
     }
 
+
     const lastMessageTimes = new Map();
 
     function duaBanLenDau(friendId) {
@@ -566,20 +512,21 @@
         const items = Array.from(list.querySelectorAll('.friend-item'));
         const now = Date.now();
 
-        // Cập nhật thời gian nhắn mới nhất cho friendId này
-        lastMessageTimes.set(friendId, now);
+        lastMessageTimes.set(parseInt(friendId), now);
 
-        // Sắp xếp danh sách theo thời gian nhắn mới nhất
         items.sort((a, b) => {
             const timeA = lastMessageTimes.get(parseInt(a.dataset.friendId)) || 0;
             const timeB = lastMessageTimes.get(parseInt(b.dataset.friendId)) || 0;
             return timeB - timeA;
         });
 
-        // Cập nhật lại thứ tự DOM theo sắp xếp
         items.forEach(item => list.appendChild(item));
     }
+
+    window.duaBanLenDau = duaBanLenDau;
+    window.moChat = moChat;
 </script>
+
 <script>
     document.addEventListener("click", function(e) {
         const btn = e.target.closest(".delete-msg-btn");
@@ -605,5 +552,22 @@
                 }
             })
             .catch(err => console.error("Lỗi khi xóa tin nhắn:", err));
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(function() {
+            const btnCallAgain = document.querySelectorAll(".btn-call");
+            console.log("btnCallAgain found:", btnCallAgain.length > 0); // Kiểm tra xem có nút "Gọi lại" không
+
+            // Duyệt qua tất cả nút btn-call và gắn sự kiện click
+            btnCallAgain.forEach(button => {
+                button.addEventListener("click", function() {
+                    console.log("Gọi lại clicked");
+                    const friendId = button.dataset.friendId; // Lấy ID bạn bè từ dữ liệu
+                    // Thực hiện hành động gọi lại tại đây
+                    console.log(`Gọi lại bạn ID: ${friendId}`);
+                    // Bạn có thể gắn thêm logic cho startCall hoặc các hành động khác ở đây
+                });
+            });
+        }, 500); // Delay 500ms để đảm bảo phần tử đã được render
     });
 </script>

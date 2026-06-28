@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Ấn ESC để đóng
+
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') overlay.style.display = 'none';
     });

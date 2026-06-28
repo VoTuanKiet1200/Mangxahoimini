@@ -4,9 +4,8 @@
 
 @section('full')
 <div class="product-detail-container">
+
     <div class="product-detail">
-
-
         @php $images = json_decode($sanPham->hinh_anh, true); @endphp
         <div class="image-slider" id="product-{{ $sanPham->id }}">
             <button class="prev-btn"><i class="bi bi-caret-left-fill"></i></button>
@@ -18,10 +17,6 @@
                 @endforeach
             </div>
         </div>
-
-
-
-
         <div class="product-info">
             <div class="product-info-if">
                 @php
@@ -29,7 +24,7 @@
                 @endphp
 
                 @if($sanPham->danhGia->count() > 0)
-                <p class="rating">
+                <p class="rating-if">
                     <span>({{ $sanPham->danhGia->count() }})</span>
                     @for($i = 1; $i <= 5; $i++)
                         <i class="bi {{ $i <= $avgRating ? 'bi-star-fill text-warning' : 'bi-star' }}"></i>
@@ -37,8 +32,10 @@
 
                 </p>
                 @else
-                <p class="rating-no">Chưa có đánh giá</p>
+                <p class="rating-no-if">Chưa có đánh giá</p>
                 @endif
+
+
                 <h2>{{ $sanPham->ten_san_pham }}</h2>
 
                 @if ($sanPham->khuyenMaiHienTai)
@@ -61,7 +58,8 @@
 
 
                 <p><strong>Số lượng:</strong> {{ $sanPham->so_luong }}</p>
-                <p><strong>Doanh nghiệp:</strong> {{ $sanPham->doanhNghiep->ten_cua_hang ?? 'Ẩn danh' }}</p>
+                <p><strong>Đã bán:</strong> {{ $sanPham->da_ban ?? 0 }}</p>
+
 
                 <div class="quantity-control-sp"
                     id="quantityControl-sp"
@@ -87,186 +85,186 @@
                     </button>
                     @endif
                 </div>
-
-                <div class="mo-ta-container">
-                    <div class="mo-ta-title" id="toggleMoTa">
-                        <strong> Mô tả sản phẩm</strong>
-                        <span class="toggle-icon" id="toggleIcon">▼</span>
-                    </div>
-
-                    <div class="mo-ta-noidung" id="moTaContent">
-                        {!! nl2br(e($sanPham->mo_ta)) !!}
-                    </div>
-                </div>
-                <div class="mo-ta-container">
-                    <div class="mo-ta-title" id="toggleMoTa2">
-                        <strong>Thông tin bảo hành</strong>
-                        <span class="toggle-icon" id="toggleIcon2">▼</span>
-                    </div>
-
-                    <div class="mo-ta-noidung" id="moTaContent2">
-                    </div>
-                </div>
-
-
-
-
-                @if(isset($goiY) && $goiY->count() > 0)
-                <div class="related-products">
-                    <h3>Sản phẩm tương tự</h3>
-                    <div class="related-grid">
-                        @foreach($goiY as $sp)
-                        @php
-                        $imgs = json_decode($sp->hinh_anh, true);
-                        $img = $imgs[0] ?? 'default.png';
-                        @endphp
-                        <a href="{{ route('sanpham.chitiet', $sp->id) }}" class="related-card">
-                            <img src="{{ asset('public/storage/' . $img) }}" alt="{{ $sp->ten_san_pham }}">
-                            <div class="related-info">
-                                <p class="ten">{{ $sp->ten_san_pham }}</p>
-
-                                @if ($sp->khuyenMaiHienTai)
-                                <p class="gia">
-                                    <span class="old-gia" style="text-decoration: line-through; color: #888;">
-                                        {{ number_format($sp->gia, 0, ',', '.') }}₫
-                                    </span>
-                                    <span class="new-gia" style="color: #e53935; font-weight: bold; margin-left: 8px;">
-                                        {{ number_format($sp->gia_sau_khuyen_mai, 0, ',', '.') }}₫
-                                    </span>
-                                    <span class="discount" style="color: #2e7d32; font-size: 0.9em; margin-left: 4px;">
-                                        -{{ $sp->khuyenMaiHienTai->muc_giam }}%
-                                    </span>
-                                </p>
-                                @else
-                                <p class="gia">
-                                    {{ number_format($sp->gia, 0, ',', '.') }}₫
-                                </p>
-                                @endif
-
-                            </div>
-                        </a>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
             </div>
-            <div class="review-section">
-                <h3>Đánh giá sản phẩm</h3>
-                @php
-                $tongDanhGia = $sanPham->danhGia->count();
-                $trungBinhSao = $tongDanhGia > 0 ? round($sanPham->danhGia->avg('so_sao'), 1) : 0;
-                $demSao = [
-                5 => $sanPham->danhGia->where('so_sao', 5)->count(),
-                4 => $sanPham->danhGia->where('so_sao', 4)->count(),
-                3 => $sanPham->danhGia->where('so_sao', 3)->count(),
-                2 => $sanPham->danhGia->where('so_sao', 2)->count(),
-                1 => $sanPham->danhGia->where('so_sao', 1)->count(),
-                ];
-                @endphp
+        </div>
 
-                <div class="rating-summary">
-                    <div class="rating-left">
-                        <h1>{{ number_format($trungBinhSao, 1) }}</h1>
-                        <div class="stars">
-                            @for($i = 1; $i <= 5; $i++)
-                                <i class="bi {{ $i <= $trungBinhSao ? 'bi-star-fill text-warning' : 'bi-star' }}"></i>
-                                @endfor
-                        </div>
-                        <p>{{ $tongDanhGia }} đánh giá</p>
-                    </div>
-                    <div class="rating-bars">
-                        @foreach([5,4,3,2,1] as $sao)
-                        @php
-                        $phanTram = $tongDanhGia > 0 ? ($demSao[$sao] / $tongDanhGia) * 100 : 0;
-                        @endphp
-                        <div class="bar-row">
-                            <span>{{ $sao }} <i class="bi bi-star-fill text-warning"></i></span>
-                            <div class="bar">
-                                <div class="fill" style="width: {{ $phanTram }}%;"></div>
-                            </div>
-                            <span>{{ $demSao[$sao] }}</span>
-                        </div>
-                        @endforeach
-                    </div>
+
+        @if(isset($goiY) && $goiY->count() > 0)
+        <div class="related-products">
+            <div class="mo-ta-container">
+                <div class="mo-ta-title" id="toggleMoTa">
+                    <strong> Mô tả sản phẩm</strong>
+                    <span class="toggle-icon" id="toggleIcon">▼</span>
                 </div>
 
-                <div class="review-list">
-                    @forelse($sanPham->danhGia as $dg)
-                    <div class="review-item">
-                        <div class="review-header">
-                            <strong>{{ $dg->user->name ?? 'Người dùng ẩn danh' }}</strong>
-                            <div class="stars">
-                                @for ($i = 1; $i <= 5; $i++)
-                                    <span class="{{ $i <= $dg->so_sao ? 'filled' : '' }}"><i class="bi bi-star-fill"></i></span>
-                                    @endfor
-                            </div>
-                            <small>{{ $dg->created_at->format('d/m/Y') }}</small>
-                            @if(Auth::check() && (Auth::id() === $dg->user_id || Auth::user()->role === 'admin'))
-                            <form action="{{ route('danhgia.destroy', $dg->id) }}" method="POST" style="display:inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-delete-review" onclick="return confirm('Bạn có chắc muốn xóa đánh giá này không?')">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                            @endif
-                        </div>
-                        <p class="review-content">{{ $dg->noi_dung }}</p>
-                        @if($dg->hinh_anh)
-                        <div class="review-image">
-                            <img src="{{ asset('public/storage/' . $dg->hinh_anh) }}" alt="Ảnh đánh giá" class="review-photo">
-                        </div>
+                <div class="mo-ta-noidung" id="moTaContent">
+                    {!! nl2br(e($sanPham->mo_ta)) !!}
+                </div>
+            </div>
+            <div class="doanhnghiep-info">
+                @if (!empty($sanPham->doanhNghiep->logo))
+                <a href="{{ route('doanhnghiep.sanpham.sanphamcuadn', $sanPham->doanhNghiep->id) }}">
+
+                    <img class="logodoanhnghiep" src="{{ asset('storage/app/public/' . $sanPham->doanhNghiep->logo) }}"
+                        alt="Logo doanh nghiệp">
+                    @endif
+                    <p style="margin: 0;"> {{ $sanPham->doanhNghiep->ten_cua_hang ?? 'Ẩn danh' }}</p>
+                </a>
+            </div>
+            <h3>Các sản phẩm khác</h3>
+            <div class="related-grid">
+                @foreach($goiY as $sp)
+                @php
+                $imgs = json_decode($sp->hinh_anh, true);
+                $img = $imgs[0] ?? 'default.png';
+                @endphp
+                <a href="{{ route('sanpham.chitiet', ['id' => $sp->id, 'slug' => $sp->ten_san_pham_slug]) }}" class="related-card">
+                    <img src="{{ asset('public/storage/' . $img) }}" alt="{{ $sp->ten_san_pham }}">
+                    <div class="related-info">
+                        <p class="ten">{{ $sp->ten_san_pham }}</p>
+
+                        @if ($sp->khuyenMaiHienTai)
+                        <p class="gia">
+                            <span class="old-gia" style="text-decoration: line-through; color: #888;">
+                                {{ number_format($sp->gia, 0, ',', '.') }}₫
+                            </span>
+                            <span class="new-gia" style="color: #e53935; font-weight: bold; margin-left: 8px;">
+                                {{ number_format($sp->gia_sau_khuyen_mai, 0, ',', '.') }}₫
+                            </span>
+                            <span class="discount" style="color: #2e7d32; font-size: 0.9em; margin-left: 4px;">
+                                -{{ $sp->khuyenMaiHienTai->muc_giam }}%
+                            </span>
+                        </p>
+                        @else
+                        <p class="gia">
+                            {{ number_format($sp->gia, 0, ',', '.') }}₫
+                        </p>
                         @endif
 
                     </div>
+                </a>
+                @endforeach
+            </div>
+        </div>
+        @endif
 
-                    @empty
-                    <p class="no-review">Chưa có đánh giá nào cho sản phẩm này.</p>
-                    @endforelse
+        <div class="review-section">
+            <h3>Đánh giá sản phẩm</h3>
+            @php
+            $tongDanhGia = $sanPham->danhGia->count();
+            $trungBinhSao = $tongDanhGia > 0 ? round($sanPham->danhGia->avg('so_sao'), 1) : 0;
+            $demSao = [
+            5 => $sanPham->danhGia->where('so_sao', 5)->count(),
+            4 => $sanPham->danhGia->where('so_sao', 4)->count(),
+            3 => $sanPham->danhGia->where('so_sao', 3)->count(),
+            2 => $sanPham->danhGia->where('so_sao', 2)->count(),
+            1 => $sanPham->danhGia->where('so_sao', 1)->count(),
+            ];
+            @endphp
+
+            <div class="rating-summary">
+                <div class="rating-left">
+                    <h1>{{ number_format($trungBinhSao, 1) }}</h1>
+                    <div class="stars">
+                        @for($i = 1; $i <= 5; $i++)
+                            <i class="bi {{ $i <= $trungBinhSao ? 'bi-star-fill text-warning' : 'bi-star' }}"></i>
+                            @endfor
+                    </div>
+                    <p>{{ $tongDanhGia }} đánh giá</p>
+                </div>
+                <div class="rating-bars">
+                    @foreach([5,4,3,2,1] as $sao)
+                    @php
+                    $phanTram = $tongDanhGia > 0 ? ($demSao[$sao] / $tongDanhGia) * 100 : 0;
+                    @endphp
+                    <div class="bar-row">
+                        <span style="  color: #f1be32;">{{ $sao }} <i class="bi bi-star-fill text-warning"></i></span>
+                        <div class="bar">
+                            <div class="fill" style="width: {{ $phanTram }}%;"></div>
+                        </div>
+                        <span>{{ $demSao[$sao] }}</span>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="review-list">
+                @forelse($sanPham->danhGia as $dg)
+                <div class="review-item">
+                    <div class="review-header">
+                        <strong>{{ $dg->user->name ?? 'Người dùng ẩn danh' }}</strong>
+                        <div class="stars">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <span class="{{ $i <= $dg->so_sao ? 'filled' : '' }}"><i class="bi bi-star-fill"></i></span>
+                                @endfor
+                        </div>
+                        <small>{{ $dg->created_at->format('d/m/Y') }}</small>
+                        @if(Auth::check() && (Auth::id() === $dg->user_id || Auth::user()->role === 'admin'))
+                        <form action="{{ route('danhgia.destroy', $dg->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-delete-review" onclick="return confirm('Bạn có chắc muốn xóa đánh giá này không?')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        @endif
+                    </div>
+                    <p class="review-content">{{ $dg->noi_dung }}</p>
+                    @if($dg->hinh_anh)
+                    <div class="review-image">
+                        <img src="{{ asset('public/storage/' . $dg->hinh_anh) }}" alt="Ảnh đánh giá" class="review-photo">
+                    </div>
+                    @endif
+
                 </div>
 
-                @auth
-                <form action="{{ route('danhgia.store') }}" method="POST" class="review-form" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" name="san_pham_id" value="{{ $sanPham->id }}">
-
-                    <div class="rating">
-                        @for ($i = 5; $i >= 1; $i--)
-                        <input type="radio" id="star{{ $i }}" name="so_sao" value="{{ $i }}"
-                            {{ $i == 1 ? 'checked' : '' }} required>
-                        <label for="star{{ $i }}" title="{{ $i }} sao">
-                            <i class="bi bi-star-fill"></i>
-                        </label>
-                        @endfor
-                    </div>
-
-
-                    <textarea name="noi_dung" rows="3" placeholder="Viết đánh giá của bạn..." required></textarea>
-
-
-                    <div class="review-image-upload">
-                        <label for="hinh_anh" class="btn-upload-image">
-                            <i class="bi bi-image-fill"> Up ảnh</i>
-                        </label>
-                        <input type="file" name="hinh_anh" id="hinh_anh" accept="image/*" hidden>
-                        <span id="file-name" class="file-name">Chưa chọn ảnh</span>
-                    </div>
-
-
-                    <button type="submit" class="btn btn-send-review">Gửi đánh giá</button>
-
-                </form>
-
-                @else
-                <p class="login-notice">Vui lòng <a href="{{ route('login') }}">đăng nhập</a> để đánh giá sản phẩm.</p>
-                @endauth
+                @empty
+                <p class="no-review">Chưa có đánh giá nào cho sản phẩm này.</p>
+                @endforelse
             </div>
+
+            @auth
+            <form action="{{ route('danhgia.store') }}" method="POST" class="review-form" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="san_pham_id" value="{{ $sanPham->id }}">
+
+                <div class="rating">
+                    @for ($i = 5; $i >= 1; $i--)
+                    <input type="radio" id="star{{ $i }}" name="so_sao" value="{{ $i }}"
+                        {{ $i == 1 ? 'checked' : '' }} required>
+                    <label for="star{{ $i }}" title="{{ $i }} sao">
+                        <i class="bi bi-star-fill"></i>
+                    </label>
+                    @endfor
+                </div>
+
+
+                <textarea name="noi_dung" rows="3" placeholder="Viết đánh giá của bạn..." required></textarea>
+
+
+                <div class="review-image-upload">
+                    <label for="hinh_anh" class="btn-upload-image">
+                        <i class="bi bi-image-fill"> Up ảnh</i>
+                    </label>
+                    <input type="file" name="hinh_anh" id="hinh_anh" accept="image/*" hidden>
+                    <span id="file-name" class="file-name">Chưa chọn ảnh</span>
+                </div>
+
+
+                <button type="submit" class="btn btn-send-review">Gửi đánh giá</button>
+
+            </form>
+
+            @else
+            <p class="login-notice">Vui lòng <a href="{{ route('login') }}">đăng nhập</a> để đánh giá sản phẩm.</p>
+            @endauth
         </div>
     </div>
 
-
-
 </div>
+
+
+
 
 
 <script>
@@ -311,7 +309,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    hienHieuUngBay(sanPhamId); // hiệu ứng bay
+                    hienHieuUngBay(sanPhamId);
                     capNhatMiniGioHang();
                     hienDotGioHang();
                 } else if (data.error) {
@@ -321,7 +319,7 @@
             .catch(err => console.error(err));
     }
 
-    // Hiệu ứng bay ảnh sản phẩm vào giỏ hàng
+
     function hienHieuUngBay(sanPhamId) {
         const productImg = document.querySelector(`#product-${sanPhamId} img`);
         const cartIcon = document.getElementById("cartIcon");
@@ -370,12 +368,12 @@
             })
             .then(res => res.text())
             .then(html => {
-                // Tạo DOM tạm để lấy phần mini-cart
+
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, "text/html");
                 const newCartBox = doc.querySelector("#cart-box");
 
-                // Thay thế mini-cart hiện tại
+
                 const currentCartBox = document.querySelector("#cart-box");
                 if (newCartBox && currentCartBox) {
                     currentCartBox.innerHTML = newCartBox.innerHTML;
@@ -448,5 +446,5 @@
         });
     });
 </script>
-
+@include('layouts.footer')
 @endsection

@@ -15,11 +15,8 @@ class DoanhNghiepBaiVietController extends Controller
     {
         $user = auth()->user();
 
-        // Kiểm tra user có doanh nghiệp chưa
-        $doanhNghiep = $user->doanh_nghiep; // ✅ Đúng tên hàm
+        $doanhNghiep = $user->doanh_nghiep;
 
-
-        // Lấy sản phẩm thuộc doanh nghiệp
         $sanPhams = $doanhNghiep->sanPham()->get();
 
         return view('doanhnghiep.baiviet.create', compact('sanPhams'));
@@ -43,13 +40,11 @@ class DoanhNghiepBaiVietController extends Controller
             return redirect()->back()->with('error', 'Bạn chưa có doanh nghiệp hoạt động!');
         }
 
-        // ✅ Tạo bài viết mới
         $baiViet = new BaiViet();
         $baiViet->user_id = $user->id;
         $baiViet->noi_dung = $request->noi_dung;
         $baiViet->san_pham_id = $request->san_pham_id;
 
-        // Ảnh
         $images = [];
         if ($request->hasFile('hinh_anh')) {
             foreach ($request->file('hinh_anh') as $file) {
@@ -60,14 +55,12 @@ class DoanhNghiepBaiVietController extends Controller
             $baiViet->hinh_anh = $images;
         }
 
-        // Video
         if ($request->hasFile('video')) {
             $baiViet->video = $request->file('video')->store('baiviet', 'public');
         }
 
         $baiViet->save();
 
-        // Gửi thông báo cho bạn bè hoặc khách hàng (tuỳ bạn mở rộng)
         ThongBao::create([
             'user_id'  => $user->id,
             'noi_dung' => 'Doanh nghiệp ' . $doanhNghiep->ten_cua_hang . ' vừa đăng bài mới!',

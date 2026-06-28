@@ -11,27 +11,24 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Models\TinNhanNhom;
-
+use App\Events\GroupMessageCreated;
+use App\Events\GroupMessageDeleted;
 
 class NhomController extends Controller
 {
-    /** Danh sách nhóm của tôi */
     public function index()
     {
         $user = auth()->user();
 
-        // 🔹 Chỉ lấy những nhóm mà user đã "tham_gia"
         $dsNhom = $user->nhom()
             ->with('chuNhom')
             ->wherePivot('trang_thai', 'tham_gia')
             ->get()
             ->merge(
-                // 🔹 Cộng thêm các nhóm user là người tạo (chủ nhóm)
                 $user->nhomDaTao
             )
             ->unique('id');
 
-        // === Lấy danh sách bạn bè thật sự ===
         $friendIds1 = KetBan::where('user_id', $user->id)
             ->where('trang_thai', 'chap_nhan')
             ->pluck('ban_be_id');
@@ -41,27 +38,22 @@ class NhomController extends Controller
 
         $friendIds = $friendIds1->merge($friendIds2)->unique();
 
-        // Lấy toàn bộ bạn bè
         $friends = User::whereIn('id', $friendIds)->get();
 
-        // 🔹 Danh sách lời mời đang chờ user (nếu có)
         $loiMoi = ThanhVienNhom::where('user_id', $user->id)
             ->where('trang_thai', 'cho_duyet')
             ->with('nhom.chuNhom')
             ->get();
 
-        // Trả về view
         return view('nhom.index', compact('dsNhom', 'friends', 'loiMoi'));
     }
 
 
-    /** Trang tạo nhóm */
     public function create()
     {
         return view('nhom.create');
     }
 
-    /** Lưu nhóm mới */
     public function store(Request $request)
     {
         $request->validate([
@@ -76,7 +68,6 @@ class NhomController extends Controller
             $duongDanAnh = $request->file('anh_bia')->store('nhom-bia', 'public');
         }
 
-        // Tạo nhóm
         $nhom = Nhom::create([
             'ten_nhom' => $request->ten_nhom,
             'mo_ta' => $request->mo_ta,
@@ -85,7 +76,6 @@ class NhomController extends Controller
             'che_do' => $request->che_do,
         ]);
 
-        // Người tạo là chủ nhóm
         ThanhVienNhom::create([
             'nhom_id' => $nhom->id,
             'user_id' => Auth::id(),
@@ -96,12 +86,10 @@ class NhomController extends Controller
         return redirect()->route('nhom.index')->with('success', 'Tạo nhóm thành công!');
     }
 
-    /** Trang chi tiết nhóm */
     public function show($id)
     {
         $nhom = Nhom::with(['chuNhom', 'users'])->findOrFail($id);
 
-        // Nếu nhóm kín mà user không thuộc nhóm → chặn
         if ($nhom->che_do === 'kin' && !$nhom->users->contains(auth()->id())) {
             abort(403, 'Bạn không có quyền xem nhóm này');
         }
@@ -109,8 +97,6 @@ class NhomController extends Controller
         return view('nhom.show', compact('nhom'));
     }
 
-    /** Mời bạn bè vào nhóm */
-    /** Mời bạn bè vào nhóm */
     public function inviteFriend(Request $request, $id)
     {
         $request->validate([
@@ -120,7 +106,6 @@ class NhomController extends Controller
         $user = auth()->user();
         $nhom = Nhom::with('users')->findOrFail($id);
 
-        // ✅ Kiểm tra người mời có trong nhóm không
         $vaiTro = ThanhVienNhom::where('nhom_id', $nhom->id)
             ->where('user_id', $user->id)
             ->value('vai_tro');
@@ -129,12 +114,10 @@ class NhomController extends Controller
             return response()->json(['error' => 'Bạn không thuộc nhóm này!'], 403);
         }
 
-        // ✅ Nếu nhóm kín → chỉ chủ nhóm hoặc quản trị viên mới được mời
         if ($nhom->che_do === 'kin' && !in_array($vaiTro, ['chu_nhom', 'quan_tri_vien'])) {
             return response()->json(['error' => 'Chỉ chủ nhóm hoặc quản trị viên mới có thể mời thành viên trong nhóm kín!'], 403);
         }
 
-        // 🔹 Kiểm tra nếu người này đã tham gia hoặc đang được mời
         $daTonTai = ThanhVienNhom::where('nhom_id', $nhom->id)
             ->where('user_id', $request->friend_id)
             ->whereIn('trang_thai', ['tham_gia', 'cho_duyet'])
@@ -144,13 +127,11 @@ class NhomController extends Controller
             return response()->json(['error' => 'Người này đã ở trong nhóm hoặc đang được mời!'], 409);
         }
 
-        // 🔹 Nếu từng từ chối lời mời trước → xóa để mời lại
         ThanhVienNhom::where('nhom_id', $nhom->id)
             ->where('user_id', $request->friend_id)
             ->where('trang_thai', 'tu_choi')
             ->delete();
 
-        // 🔹 Kiểm tra có phải bạn bè thật
         $isFriend = KetBan::where(function ($q) use ($user, $request) {
             $q->where('user_id', $user->id)->where('ban_be_id', $request->friend_id);
         })
@@ -164,7 +145,6 @@ class NhomController extends Controller
             return response()->json(['error' => 'Chỉ có thể mời bạn bè!'], 403);
         }
 
-        // ✅ Tạo lời mời mới
         ThanhVienNhom::create([
             'nhom_id' => $nhom->id,
             'user_id' => $request->friend_id,
@@ -194,7 +174,6 @@ class NhomController extends Controller
         return redirect()->back()->with('success', 'Bạn đã tham gia nhóm thành công!');
     }
 
-    // Người dùng từ chối lời mời
     public function rejectInvite($id)
     {
         $user = auth()->user();
@@ -217,7 +196,6 @@ class NhomController extends Controller
         $user = auth()->user();
         $nhom = Nhom::with('users')->findOrFail($id);
 
-        // Lấy bạn bè thật
         $friendIds1 = KetBan::where('user_id', $user->id)
             ->where('trang_thai', 'chap_nhan')
             ->pluck('ban_be_id');
@@ -226,13 +204,11 @@ class NhomController extends Controller
             ->pluck('user_id');
         $friendIds = $friendIds1->merge($friendIds2)->unique();
 
-        // Lấy id thành viên nhóm (đã tham gia hoặc đang chờ)
         $members = ThanhVienNhom::where('nhom_id', $nhom->id)
             ->whereIn('trang_thai', ['tham_gia', 'cho_duyet'])
             ->pluck('user_id')
             ->toArray();
 
-        // Lọc ra bạn bè chưa ở nhóm
         $available = User::whereIn('id', $friendIds)
             ->whereNotIn('id', $members)
             ->get(['id', 'name']);
@@ -244,20 +220,16 @@ class NhomController extends Controller
         $user = auth()->user();
         $nhom = Nhom::findOrFail($id);
 
-        // ✅ Chỉ chủ nhóm mới được phép xóa
         if ($nhom->nguoi_tao_id !== $user->id) {
             return redirect()->back()->with('error', 'Chỉ chủ nhóm mới có thể xóa nhóm này!');
         }
 
-        // ✅ Xóa toàn bộ thành viên nhóm
         ThanhVienNhom::where('nhom_id', $nhom->id)->delete();
 
-        // ✅ Nếu có ảnh bìa thì xóa luôn khỏi storage
         if (!empty($nhom->anh_bia) && Storage::disk('public')->exists($nhom->anh_bia)) {
             Storage::disk('public')->delete($nhom->anh_bia);
         }
 
-        // ✅ Cuối cùng xóa nhóm
         $nhom->delete();
 
         return redirect()->route('nhom.index')->with('success', 'Đã xóa nhóm và ảnh bìa thành công!');
@@ -267,12 +239,10 @@ class NhomController extends Controller
         $user = auth()->user();
         $nhom = Nhom::findOrFail($id);
 
-        // Không cho chủ nhóm rời nhóm
         if ($nhom->nguoi_tao_id === $user->id) {
             return redirect()->back()->with('error', 'Chủ nhóm không thể rời khỏi nhóm của mình!');
         }
 
-        // Kiểm tra thành viên tồn tại
         $thanhVien = ThanhVienNhom::where('nhom_id', $id)
             ->where('user_id', $user->id)
             ->where('trang_thai', 'tham_gia')
@@ -282,7 +252,6 @@ class NhomController extends Controller
             return redirect()->back()->with('error', 'Bạn không phải là thành viên của nhóm này!');
         }
 
-        // Xóa thành viên khỏi nhóm
         $thanhVien->delete();
 
         return redirect()->route('nhom.index')->with('success', 'Bạn đã rời khỏi nhóm thành công.');
@@ -312,7 +281,6 @@ class NhomController extends Controller
             'anh_bia' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
         ]);
 
-        // Nếu có ảnh mới, xóa ảnh cũ
         if ($request->hasFile('anh_bia')) {
             if ($nhom->anh_bia && Storage::disk('public')->exists($nhom->anh_bia)) {
                 Storage::disk('public')->delete($nhom->anh_bia);
@@ -337,12 +305,10 @@ class NhomController extends Controller
             ->where('user_id', $currentUser->id)
             ->value('vai_tro');
 
-        // Chỉ chu_nhom hoặc quan_tri_vien mới kick được
         if (!in_array($currentVaiTro, ['chu_nhom', 'quan_tri_vien'])) {
             return redirect()->back()->with('error', 'Bạn không có quyền kick thành viên!');
         }
 
-        // Không kick chủ nhóm
         $vaiTroNguoiBiKick = ThanhVienNhom::where('nhom_id', $nhomId)
             ->where('user_id', $userId)
             ->value('vai_tro');
@@ -351,7 +317,6 @@ class NhomController extends Controller
             return redirect()->back()->with('error', 'Không thể kick chủ nhóm!');
         }
 
-        // Xóa thành viên
         ThanhVienNhom::where('nhom_id', $nhomId)
             ->where('user_id', $userId)
             ->delete();
@@ -362,7 +327,6 @@ class NhomController extends Controller
     {
         $nhom = Nhom::with(['users'])->findOrFail($id);
 
-        // Kiểm tra quyền: chỉ chủ nhóm hoặc quản trị viên mới vào được
         $vaiTro = ThanhVienNhom::where('nhom_id', $id)
             ->where('user_id', auth()->id())
             ->value('vai_tro');
@@ -401,7 +365,7 @@ class NhomController extends Controller
 
     public function messages($id)
     {
-        // ✅ Trả về trang hiển thị chat (view)
+
         $nhom = Nhom::findOrFail($id);
         return view('nhom.center_messages', compact('nhom'));
     }
@@ -411,17 +375,20 @@ class NhomController extends Controller
         $userId = Auth::id();
 
         $messages = TinNhanNhom::where('nhom_id', $id)
-            ->with('nguoiGui:id,name')
-            ->orderBy('ngay_gui', 'asc')
+            ->with('nguoiGui:id,name,anh_dai_dien')->orderBy('ngay_gui', 'asc')
             ->get()
             ->map(function ($msg) use ($userId) {
+                $avatarUrl = $msg->nguoiGui->anh_dai_dien ? asset('public/storage/' . $msg->nguoiGui->anh_dai_dien) : 'default-avatar.jpg';
                 return [
                     'id' => $msg->id,
                     'noi_dung' => $msg->noi_dung,
                     'anh' => $msg->anh,
                     'ngay_gui' => $msg->ngay_gui,
                     'nguoi_gui_id' => $msg->nguoi_gui_id,
-                    'nguoi_gui' => $msg->nguoiGui,
+                    'nguoi_gui' => [
+                        'name' => $msg->nguoiGui->name,
+                        'avatar' => $avatarUrl,
+                    ],
                     'co_the_xoa' => $msg->nguoi_gui_id == $userId,
                 ];
             });
@@ -434,74 +401,84 @@ class NhomController extends Controller
 
     public function sendMessage(Request $request, $id)
     {
-        // Cho phép cả ảnh hoặc nội dung
         $request->validate([
             'noi_dung' => 'nullable|string|max:1000',
-            'anh' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'anh'      => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
         ]);
 
-        // Nếu không có cả 2 thì báo lỗi
         if (!$request->noi_dung && !$request->hasFile('anh')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Bạn phải nhập nội dung hoặc chọn ảnh!'
-            ], 422);
+            return response()->json(['success' => false, 'message' => 'Bạn phải nhập nội dung hoặc chọn ảnh!'], 422);
         }
 
-        $duongDanAnh = null;
+        $path = $request->hasFile('anh') ? $request->file('anh')->store('tin-nhan-anh', 'public') : null;
 
-        // ✅ Lưu ảnh (nếu có)
-        if ($request->hasFile('anh')) {
-            $duongDanAnh = $request->file('anh')->store('tin-nhan-anh', 'public');
-        }
+        $me = auth()->id();
 
-        // ✅ Lưu tin nhắn vào DB
-        TinNhanNhom::create([
-            'nhom_id' => $id,
-            'nguoi_gui_id' => auth()->id(),
-            'noi_dung' => $request->noi_dung ?: null,
-            'anh' => $duongDanAnh,
+        $msg = TinNhanNhom::create([
+            'nhom_id'      => (int)$id,
+            'nguoi_gui_id' => $me,
+            'noi_dung'     => $request->noi_dung ?: null,
+            'anh'          => $path,
+            'ngay_gui'     => now(),
         ]);
 
-        return response()->json(['success' => true]);
-    }
+        $sender = User::find($msg->nguoi_gui_id);
+        $senderName = $sender ? $sender->name : 'Ẩn danh';
+        $senderAvatar = $sender ? $sender->anh_dai_dien : 'default-avatar.jpg';
+        $avatarUrl = asset('public/storage/' . $senderAvatar);
+        $htmlMe = "<div class='msg' data-msg-id='{$msg->id}'>";
+        $htmlMe .= "<strong><img src='{$avatarUrl}' class='avatar' alt='Avatar' >{$senderName}:</strong> ";
+        if ($msg->noi_dung) $htmlMe .= e($msg->noi_dung);
+        if ($msg->anh)      $htmlMe .= "<br><img src='" . asset('public/storage/' . $msg->anh) . "' class='chat-img' alt='Ảnh tin nhắn'>";
+        $htmlMe .= " <button class='btnxoa' data-id='{$msg->id}'><i class='bi bi-trash-fill'></i></button>";
+        $htmlMe .= "</div>";
 
+        $htmlYou = "<div class='msg' data-msg-id='{$msg->id}'>
+    <strong><img src='{$avatarUrl}' class='avatar' alt='Avatar' >{$senderName}:</strong> ";
+        if ($msg->noi_dung) $htmlYou .= e($msg->noi_dung);
+        if ($msg->anh)      $htmlYou .= "<br><img src='" . asset('public/storage/' . $msg->anh) . "' class='chat-img' alt='Ảnh tin nhắn'>";
+        $htmlYou .= "</div>";
+
+        event(new GroupMessageCreated((int)$id, [
+            'group_id' => (int)$id,
+            'from_id'  => (int)$me,
+            'id'       => (int)$msg->id,
+            'html'     => $htmlYou,
+        ]));
+
+        return response()->json([
+            'success' => true,
+            'msg'     => [
+                'id'         => (int)$msg->id,
+                'noi_dung'   => $msg->noi_dung,
+                'anh'        => $msg->anh,
+                'nguoi_gui'  => ['name' => $senderName, 'avatar' => $avatarUrl],
+                'co_the_xoa' => true,
+                'html'       => $htmlMe,
+            ],
+        ]);
+    }
 
     public function deleteGroupMessage($id)
     {
-        try {
-            $message = TinNhanNhom::with('nhom')->findOrFail($id);
-            $user = auth()->user();
+        $message = TinNhanNhom::findOrFail($id);
+        $me = auth()->id();
 
-            // 🔹 Kiểm tra thành viên có trong nhóm không
-            $thanhVien = ThanhVienNhom::where('nhom_id', $message->nhom_id)
-                ->where('user_id', $user->id)
-                ->first();
-
-            if (!$thanhVien) {
-                return response()->json(['success' => false, 'error' => 'Bạn không thuộc nhóm này!'], 403);
-            }
-
-            // 🔹 Chỉ cho phép xóa nếu là chính người gửi
-            if ($message->nguoi_gui_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'error' => 'Chỉ người gửi mới có thể xóa tin nhắn của mình!'
-                ], 403);
-            }
-
-            // 🔹 Xóa ảnh nếu có
-            if ($message->anh && Storage::disk('public')->exists($message->anh)) {
-                Storage::disk('public')->delete($message->anh);
-            }
-
-            // 🔹 Xóa tin nhắn
-            $message->delete();
-
-            return response()->json(['success' => true]);
-        } catch (\Throwable $e) {
-            \Log::error('❌ Lỗi xóa tin nhắn nhóm: ' . $e->getMessage());
-            return response()->json(['success' => false, 'error' => 'Lỗi hệ thống!'], 500);
+        if ($message->nguoi_gui_id !== $me) {
+            return response()->json(['success' => false, 'error' => 'Chỉ người gửi mới có thể xóa!'], 403);
         }
+
+        if ($message->anh && Storage::disk('public')->exists($message->anh)) {
+            Storage::disk('public')->delete($message->anh);
+        }
+
+        $groupId = (int)$message->nhom_id;
+        $msgId   = (int)$message->id;
+
+        $message->delete();
+
+        event(new GroupMessageDeleted($groupId, $msgId, (int)$me));
+
+        return response()->json(['success' => true, 'deleted_id' => $msgId]);
     }
 }

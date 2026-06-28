@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\SanPham;
+use App\Models\DoanhNghiep;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -24,7 +25,7 @@ class SanPhamExport implements FromCollection, WithHeadings, WithMapping
         ];
     }
 
-    // 🧱 Dữ liệu mỗi dòng
+
     public function map($sp): array
     {
         return [
@@ -38,17 +39,13 @@ class SanPhamExport implements FromCollection, WithHeadings, WithMapping
         ];
     }
 
-    // 🧱 Lấy danh sách sản phẩm của doanh nghiệp hiện tại
+
     public function collection()
     {
-        // Lấy ID doanh nghiệp từ user đang đăng nhập
-        $doanhNghiep = \App\Models\DoanhNghiep::where('user_id', Auth::id())->first();
-
-        // Nếu không có doanh nghiệp, trả về rỗng tránh lỗi
+        $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())->first();
         if (!$doanhNghiep) {
             return collect([]);
         }
-
         return SanPham::where('doanh_nghiep_id', $doanhNghiep->id)->get();
     }
 }

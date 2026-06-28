@@ -30,7 +30,7 @@
         <small>{{ \Carbon\Carbon::parse($cmt->ngay_binh_luan)->diffForHumans() }}</small>
     </div>
 </div>
-<!-- Overlay xem ảnh bình luận -->
+
 <div id="imageOverlaybl" class="image-overlaybl">
     <img id="overlayImagebl" class="overlay-imagebl" src="" alt="Ảnh bình luận">
 </div>

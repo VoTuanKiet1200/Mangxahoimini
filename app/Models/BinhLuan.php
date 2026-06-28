@@ -11,7 +11,6 @@ class BinhLuan extends Model
 
     protected $table = 'binh_luan';
     protected $primaryKey = 'id';
-    // bảng không có created_at, updated_at
 
     protected $fillable = [
         'bai_viet_id',
@@ -21,13 +20,11 @@ class BinhLuan extends Model
         'hinh_anh'
     ];
 
-    // Bình luận thuộc về 1 bài viết
     public function baiViet()
     {
         return $this->belongsTo(BaiViet::class, 'bai_viet_id', 'id');
     }
 
-    // Bình luận thuộc về 1 user
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'id');

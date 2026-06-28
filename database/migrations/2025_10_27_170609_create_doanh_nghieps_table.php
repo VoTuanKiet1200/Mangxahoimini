@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
 
     public function up(): void
     {
@@ -20,11 +17,17 @@ return new class extends Migration
             $table->string('logo')->nullable();
             $table->string('dia_chi')->nullable();
             $table->string('so_dien_thoai', 20)->nullable();
+            $table->string('ngan_hang', 100)->nullable()->comment('Tên ngân hàng, ví dụ: Vietcombank (VCB)');
+            $table->string('so_tai_khoan', 50)->nullable()->comment('Số tài khoản ngân hàng');
+            $table->string('chu_tai_khoan', 100)->nullable()->comment('Tên chủ tài khoản');
             $table->enum('trang_thai', ['cho_duyet', 'hoat_dong', 'tu_choi'])->default('cho_duyet');
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('doanh_nghiep');

@@ -1,7 +1,7 @@
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Sidebar Right
+
     const toggleRight = document.getElementById("sidebarToggle");
     const sidebarRight = document.getElementById("sidebarRight");
 
@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Sidebar Left
+
     const toggleLeft = document.getElementById("sidebarToggleLeft");
     const sidebarLeft = document.getElementById("sidebarLeft");
 

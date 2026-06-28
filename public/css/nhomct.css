@@ -52,13 +52,24 @@ body {
 .group-left {
     width: 220px;
     min-width: 220px;
-    max-height: 85vh;
+    height: 85vh;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     background: #fff;
     padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
     margin-left: 5px;
+}
+
+.ngtao {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
 }
 
 .group-right {
@@ -69,7 +80,7 @@ body {
     background: #fff;
     padding: 15px;
     margin-right: 5px;
-    border-radius: 12px;
+    border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -78,9 +89,9 @@ body {
     flex: 1;
     max-height: 85vh;
     overflow-y: auto;
-    background: #fff;
+    background: #ffffff;
     padding: 15px;
-    border-radius: 12px;
+    border-radius: 8px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
@@ -114,19 +125,18 @@ body {
 
 
 .group-header {
-    background-color: #f1f1f1;
+    background-color: #ffffff;
     margin-top: -5px;
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px;
     padding: 5px 10px;
-    align-items: center;
-    justify-content: space-between;
+
 }
 
 .group-header h2 {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
     margin: 0;
 
@@ -180,8 +190,9 @@ body {
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.25s;
-    width: 100%;
+    width: 20%;
     font-weight: 600;
+    margin-top: -15px;
 }
 
 .btn-leave:hover {
@@ -202,7 +213,7 @@ body {
     align-items: center;
     gap: 10px;
     padding: 8px;
-    background: #e6e6e6;
+
     border-radius: 8px;
     transition: all 0.25s;
     cursor: pointer;
@@ -246,7 +257,7 @@ body {
 
 .voice-chat-section {
     margin-top: 20px;
-    background: #f7f9fb;
+    background: #ffffff;
     border-radius: 12px;
     padding: 15px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -334,14 +345,15 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    background-color: #eeeeee;
-    border-radius: 10px;
+    background-color: #ffffff;
     margin-bottom: 8px;
     padding: 5px;
+    border-bottom: 1px solid rgb(219, 219, 219);
 }
 
 .voice-member:hover {
     background-color: #dddddd;
+    border-radius: 5px;
 }
 
 .voice-member img {
@@ -378,28 +390,6 @@ body {
     padding: 10px;
 }
 
-.video-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-}
-
-.video-grid video {
-    width: 300px;
-    height: 200px;
-    border-radius: 10px;
-    object-fit: cover;
-    background-color: #000;
-}
-
-.group-switch {
-    display: grid;
-    justify-content: center;
-    gap: 5px;
-    margin-bottom: 15px;
-    margin-top: 15px;
-}
 
 .switch-btn {
     background-color: #97d168;

@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const previewImg = previewBox.querySelector("img");
     const btnXoaAnh = document.getElementById("xoaAnhBinhLuan");
 
-    // 🔹 Xem trước ảnh
+
     inputAnh.addEventListener("change", e => {
         const file = e.target.files[0];
         if (file) {
@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
         previewBox.style.display = "none";
     });
 
-    // 🔹 Gửi bình luận
+
     form.addEventListener("submit", async e => {
         e.preventDefault();
 
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 🔹 Xóa bình luận
+
     document.addEventListener('click', async (e) => {
         if (e.target.classList.contains('delete-comment-btn')) {
             const id = e.target.dataset.id;
@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await res.json();
 
                 if (data.success) {
-                    // Xóa phần tử khỏi giao diện
+
                     const item = document.getElementById(`comment-${id}`);
                     if (item) item.remove();
                 } else {

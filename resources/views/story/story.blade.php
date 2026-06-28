@@ -14,10 +14,23 @@
     </div>
 
     @php
-    $myStories = $stories->where('user_id', Auth::id());
-    $otherStories = $stories->where('user_id', '!=', Auth::id());
+
+    $storiesSorted = $stories->sortByDesc('created_at');
+
+
+    $latestPerUser = $storiesSorted
+    ->groupBy('user_id')
+    ->map(function ($group) {
+    return $group->first();
+    })
+    ->values();
+
+
+    $myStories = $latestPerUser->where('user_id', Auth::id());
+    $otherStories = $latestPerUser->where('user_id', '!=', Auth::id());
     $sortedStories = $myStories->concat($otherStories);
     @endphp
+
 
 
     @foreach($sortedStories as $story)
@@ -88,7 +101,7 @@
         let storyIndex = 0;
         let currentUserId = null;
 
-        // 👉 Mở story theo user
+
         window.openStory = function(userId) {
             currentUserId = userId;
             currentStories = allStories.filter(s => s.user_id == userId);
@@ -97,7 +110,7 @@
             document.getElementById("storyOverlay").style.display = "flex";
         }
 
-        // 👉 Hiển thị story
+
         window.showStory = function(index) {
             const story = currentStories[index];
             const img = document.getElementById("storyImageViewer");
@@ -120,7 +133,7 @@
             }
         }
 
-        // 👉 Sang story kế
+
         window.nextStory = function() {
             const allUserIds = window.storyUserOrder;
 
@@ -139,8 +152,6 @@
                 }
             }
         }
-
-        // 👉 Lùi story trước
         window.prevStory = function() {
             const allUserIds = window.storyUserOrder;
 
@@ -162,8 +173,6 @@
                 }
             }
         }
-
-        // 👉 Đóng story
         window.closeStory = function() {
             const overlay = document.getElementById("storyOverlay");
             const video = document.getElementById("storyVideoViewer");
@@ -175,13 +184,13 @@
             overlay.style.display = "none";
         }
 
-        // Đóng khi click nền
+
         const overlay = document.getElementById("storyOverlay");
         overlay.addEventListener("click", function(e) {
             if (e.target.id === "storyOverlay") closeStory();
         });
 
-        // Chặn click bên trong nội dung story
+
         const content = document.querySelector(".story-content");
         if (content) {
             content.addEventListener("click", e => e.stopPropagation());
@@ -203,7 +212,7 @@
             .then(data => {
                 if (data.success) {
                     alert('Đã xoá story thành công!');
-                    location.reload(); // hoặc xóa phần tử khỏi DOM nếu muốn
+                    location.reload();
                 } else {
                     alert('Không thể xoá story.');
                 }

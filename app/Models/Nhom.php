@@ -11,7 +11,6 @@ class Nhom extends Model
 
     protected $table = 'nhom';
     protected $primaryKey = 'id';
-    // vì bảng dùng timestamp riêng (ngay_tao)
 
     protected $fillable = [
         'ten_nhom',

@@ -1,9 +1,6 @@
 @extends('doanhnghiep.quanly')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
-<link rel="stylesheet" href="{{ asset('public/vendor/font-awesome/css/all.min.css') }}" />
 <link rel="stylesheet" href="{{ asset('public/css/doanhnghiepbanchay.css') }}">
 <!-- Scripts -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 @section('quanly')
 <div class="top-products-container" data-aos="fade-up">
@@ -29,7 +26,7 @@
             <div class="product-info">
                 <h6>{{ $sp->ten_san_pham }}</h6>
                 <p>Đã bán: <strong>{{ $sp->tong_ban }}</strong></p>
-                <a href="{{ route('sanpham.chitiet', $sp->id) }}" class="btn-view">
+                <a href="{{ route('sanpham.chitiet', ['id' => $sp->id, 'slug' => $sp->ten_san_pham_slug]) }}" class="btn-view">
                     Xem chi tiết
                 </a>
             </div>

@@ -16,7 +16,7 @@ html {
 .dark-mode .box-suggest,
 .dark-mode .box-friends {
     background: #242526;
-
+    border-bottom: 1px solid rgb(114, 114, 114) !important;
     box-shadow: none;
     border: none;
 }
@@ -29,10 +29,10 @@ html {
 .dark-mode .invite-item,
 .dark-mode .suggest-item,
 .dark-mode .friend-item {
-    background: #505050b7;
+    background: #242526;
     color: #e4e6eb;
     box-shadow: none;
-    border: 1px solid #3e4042;
+
 }
 
 .dark-mode .avatar-invite,
@@ -42,10 +42,9 @@ html {
 }
 
 .dark-mode .box-friends .friend-item {
-    background: #505050b7;
+    background: #242526;
     color: #e4e6eb;
     box-shadow: none;
-    border: 1px solid #3e4042;
 }
 
 .dark-mode .invite-item:hover,
@@ -97,15 +96,20 @@ html {
     color: #d1d1d1;
 }
 
+.box-invite,
+.box-suggest,
+.box-friends {
+    border-bottom: 1px solid rgb(231, 231, 231);
+
+}
+
 .invite-item {
     background: #ffffff;
-    border: 1px solid #d0d0d0;
     border-radius: 8px;
     padding: 12px 15px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
     gap: 12px;
     transition: background-color 0.3s ease;
 }
@@ -172,7 +176,7 @@ html {
 
 
 .invite-item:hover {
-    background-color: #bbbbbb;
+    background-color: #f3f3f3;
     transform: translateY(-1px);
     cursor: pointer;
 }
@@ -182,14 +186,14 @@ html {
     justify-content: space-between;
     align-items: center;
     background: #ffffff;
-    border: 1px solid #d1d0d0;
+
     border-radius: 8px;
     padding: 15px 10px;
-    margin-bottom: 8px;
+
 }
 
 .suggest-item:hover {
-    background-color: #bbbbbb;
+    background-color: #f3f3f3;
     transform: translateY(-1px);
     cursor: pointer;
 }
@@ -232,21 +236,18 @@ html {
     list-style: none;
     margin: 0;
     padding: 0;
-    max-height: 200px;
+    max-height: 250px;
     overflow-y: auto;
 }
 
 .box-friends .friend-item {
     display: flex;
     align-items: center;
-    background: #fcfcfc;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    background: #ffffff;
     padding: 12px;
-    margin-bottom: 8px;
     font-size: 14px;
     font-weight: bold;
-    color: #636363;
+    color: #000000;
     max-width: 320px;
     transition: transform 0.25s ease;
 }
@@ -268,8 +269,9 @@ html {
 }
 
 .friend-item:hover {
-    background-color: #bbbbbb;
+    background-color: #f3f3f3;
     transform: translateY(-1px);
+    border-radius: 8px;
     cursor: pointer;
 }
 
@@ -303,7 +305,6 @@ html {
     position: fixed;
     top: 65px;
     right: 2px;
-
     z-index: 1100;
     background: #ffffff6b;
     color: #000000;
@@ -322,7 +323,7 @@ html {
     .sidebar-right {
         transform: translateX(100%);
         width: 260px;
-        z-index: 1000;
+        z-index: 9;
     }
 
     .sidebar-right.active {
@@ -405,4 +406,83 @@ html {
     border-radius: 50%;
     margin-left: 6px;
     vertical-align: middle;
+}
+
+/* --- Sidebar: Mobile (<= 768px) --- */
+@media (max-width: 768px) {
+
+    /* nút toggle đặt cao hơn chút cho dễ bấm */
+    .sidebar-toggle {
+        top: 60px;
+        right: 8px;
+    }
+
+    .sidebar-toggle-left {
+        top: 60px;
+        left: 8px;
+    }
+
+    .sidebar-right,
+    .sidebar-left {
+        top: 56px;
+        bottom: 76px;
+        /* ✅ chừa chỗ cho bottom bar (.nav-center) */
+        height: auto;
+        padding: 12px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sidebar-right {
+        width: min(86vw, 320px);
+    }
+
+    .sidebar-left {
+        width: min(86vw, 300px);
+    }
+
+    /* item gọn hơn */
+    .invite-item,
+    .suggest-item {
+        padding: 10px;
+    }
+
+    .invite-item .invite-name,
+    .suggest-item .suggest-name {
+        max-width: 140px;
+    }
+
+    .btn-add-friend {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .invite-item .btn-accept,
+    .invite-item .btn-decline {
+        width: 66px;
+        font-size: 11px;
+        padding: 6px 0;
+    }
+}
+
+/* --- Sidebar: Small mobile (<= 480px) --- */
+@media (max-width: 480px) {
+    .sidebar-right {
+        width: min(92vw, 360px);
+    }
+
+    .sidebar-left {
+        width: min(92vw, 340px);
+    }
+
+    .invite-item .avatar-invite,
+    .suggest-item .avatar-suggest,
+    .box-friends .friend-item img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .friend-item span.friend-name {
+        max-width: 140px;
+    }
 }

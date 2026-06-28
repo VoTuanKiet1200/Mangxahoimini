@@ -5,6 +5,15 @@
             <span id="chatName"></span>
         </div>
         <div class="chat-tools">
+
+            <button class="btn-call" id="btnCall">
+                <i class="bi bi-telephone-fill"></i>
+            </button>
+
+            <button class="btn-video" id="btnVideoCall">
+                <i class="bi bi-camera-video-fill"></i>
+            </button>
+
             <button id="chatOptions" title="Tùy chọn">⋯</button>
             <button id="chatClose" title="Đóng">×</button>
         </div>

@@ -1,0 +1,241 @@
+.dark-mode .dnpromo-edit-wrapper {
+    background: #0b0b10;
+}
+
+.dark-mode .dnpromo-edit-card {
+    background: #181820;
+    border: 1px solid #2b2d3a;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+}
+
+.dark-mode .dnpromo-edit-title {
+    color: #f9fafb;
+}
+
+.dark-mode .dnpromo-edit-title i {
+    color: #f472b6;
+}
+
+.dark-mode .dnpromo-edit-subtitle {
+    color: #9ca3af;
+}
+
+.dark-mode .dnpromo-alert-success {
+    background: #022c22;
+    border-color: #16a34a;
+    color: #bbf7d0;
+}
+
+.dark-mode .dnpromo-alert-error {
+    background: #450a0a;
+    border-color: #f97373;
+    color: #fecaca;
+}
+
+.dark-mode .dnpromo-label {
+    color: #e5e7eb;
+}
+
+.dark-mode .dnpromo-input {
+    background: #020617;
+    border-color: #252632;
+    color: #e5e7eb;
+}
+
+.dark-mode .dnpromo-input::placeholder {
+    color: #6b7280;
+}
+
+.dark-mode .dnpromo-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.28);
+    background: #020617;
+}
+
+.dark-mode .dnpromo-btn-primary {
+    box-shadow: 0 14px 34px rgba(37, 99, 235, 0.7);
+}
+
+.dark-mode .dnpromo-btn-secondary {
+    background: #020617;
+    color: #e5e7eb;
+    border-color: #2b2d3a;
+}
+
+.dark-mode .dnpromo-btn-secondary:hover {
+    background: #111827;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+}
+
+.dnpromo-edit-wrapper {
+    padding: 20px 20px 24px;
+    background: #f3f4f6;
+    border-radius: 16px;
+    min-height: 82vh;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dnpromo-edit-card {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+}
+
+.dnpromo-edit-header {
+    margin-bottom: 14px;
+}
+
+.dnpromo-edit-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.dnpromo-edit-title i {
+    font-size: 22px;
+    color: #ec4899;
+}
+
+.dnpromo-edit-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.dnpromo-alert {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.dnpromo-alert-success {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.dnpromo-alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.dnpromo-error-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.dnpromo-edit-form {
+    margin-top: 4px;
+}
+
+.dnpromo-form-group {
+    margin-bottom: 14px;
+}
+
+.dnpromo-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 5px;
+}
+
+.dnpromo-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    background: #f9fafb;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    box-sizing: border-box;
+}
+
+.dnpromo-input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.25);
+}
+
+.dnpromo-form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.dnpromo-form-row .half {
+    flex: 1 1 0;
+}
+
+.dnpromo-edit-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dnpromo-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.dnpromo-btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+}
+
+.dnpromo-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 40px rgba(37, 99, 235, 0.4);
+}
+
+.dnpromo-btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+}
+
+.dnpromo-btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+@media (max-width: 576px) {
+    .dnpromo-edit-wrapper {
+        padding: 14px 10px 18px;
+    }
+
+    .dnpromo-edit-card {
+        padding: 16px 14px 18px;
+        border-radius: 14px;
+    }
+
+    .dnpromo-form-row {
+        flex-direction: column;
+    }
+
+    .dnpromo-edit-actions {
+        flex-direction: column-reverse;
+    }
+
+    .dnpromo-btn {
+        width: 100%;
+    }
+}

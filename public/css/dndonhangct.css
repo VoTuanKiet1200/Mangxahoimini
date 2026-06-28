@@ -1,0 +1,307 @@
+.dark-mode .order-detail {
+    background: #181820;
+    border: 1px solid #2b2d3a;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+}
+
+.dark-mode .order-title {
+    color: #f9fafb;
+}
+
+.dark-mode .order-back-btn {
+    background: #252632;
+    border-color: #2b2d3a;
+    color: #e5e7eb;
+}
+
+.dark-mode .order-back-btn:hover {
+    background: #323445;
+    border-color: #3b3d4e;
+}
+
+.dark-mode .order-section {
+    background: #111118;
+    border-color: #252632;
+}
+
+.dark-mode .order-section-header {
+    background: #181820;
+    border-bottom-color: #252632;
+    color: #e5e7eb;
+}
+
+.dark-mode .order-section-body {
+    color: #e5e7eb;
+}
+
+.dark-mode .order-text {
+    color: #e5e7eb;
+}
+
+.dark-mode .order-text-muted {
+    color: #9ca3af;
+}
+
+.dark-mode .order-status-select {
+    background: #020617;
+    border-color: #252632;
+    color: #e5e7eb;
+}
+
+.dark-mode .order-status-select.dh-cho_xac_nhan,
+.dark-mode .order-status-select.cho_thanh_toan {
+    background: #4b3b1a;
+    border-color: #facc15;
+    color: #fde68a;
+}
+
+.dark-mode .order-status-select.dh-dang_giao {
+    background: #172033;
+    border-color: #60a5fa;
+    color: #bfdbfe;
+}
+
+.dark-mode .order-status-select.dh-hoan_thanh,
+.dark-mode .order-status-select.da_thanh_toan {
+    background: #06351f;
+    border-color: #22c55e;
+    color: #bbf7d0;
+}
+
+.dark-mode .order-status-select.dh-huy,
+.dark-mode .order-status-select.that_bai {
+    background: #3b0c10;
+    border-color: #ef4444;
+    color: #fecaca;
+}
+
+.dark-mode .order-items-table thead {
+    background: #020617;
+    color: #f9fafb;
+}
+
+.dark-mode .order-items-table th,
+.dark-mode .order-items-table td {
+    border-bottom-color: #252632;
+    color: #fff;
+}
+
+.dark-mode .order-items-table tbody tr:nth-child(even) {
+    background: #111118;
+}
+
+.dark-mode .order-items-table tbody tr:nth-child(odd) {
+    background: #020617;
+}
+
+.dark-mode .order-total-label,
+.dark-mode .order-total-value {
+    background: #101827;
+    color: #e5e7eb;
+}
+
+.dark-mode .order-product-thumb {
+    border-color: #2b2d3a;
+    background: #020617;
+}
+
+.dark-mode .order-no-image {
+    color: #6b7280;
+}
+
+
+.order-detail {
+
+    margin: 20px auto;
+    padding: 20px 24px;
+    background: #ffffff;
+    border-radius: 12px;
+
+    box-sizing: border-box;
+
+}
+
+.order-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.order-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #333;
+}
+
+.order-back-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #d0d4da;
+    background: #434d61;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.order-back-btn:hover {
+    background: #6f7b88;
+}
+
+.order-section {
+    border-radius: 10px;
+    border: 1px solid #e1e5eb;
+    background: #fff;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.order-section-header {
+    padding: 10px 16px;
+    background: #f4f6fb;
+    border-bottom: 1px solid #e1e5eb;
+    font-weight: 600;
+    color: #333;
+}
+
+.order-section-body {
+    padding: 12px 16px;
+}
+
+.order-info-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: -6px;
+}
+
+.order-info-col {
+    box-sizing: border-box;
+    padding: 6px;
+    flex: 1 1 33.333%;
+    min-width: 260px;
+}
+
+.order-info-col-full {
+    flex: 1 1 100%;
+}
+
+.order-text {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.order-text-muted {
+    color: #888;
+}
+
+.order-status-form {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.order-status-select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #d0d4da;
+    background: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    min-width: 160px;
+}
+
+.order-status-select.dh-cho_xac_nhan,
+.order-status-select.cho_thanh_toan {
+    border-color: #ffc107;
+    background: #fff8e1;
+}
+
+.order-status-select.dh-dang_giao {
+    border-color: #0d6efd;
+    background: #e7f1ff;
+}
+
+.order-status-select.dh-hoan_thanh,
+.order-status-select.da_thanh_toan {
+    border-color: #198754;
+    background: #e6f4ea;
+}
+
+.order-status-select.dh-huy,
+.order-status-select.that_bai {
+    border-color: #dc3545;
+    background: #fdecea;
+}
+
+.order-items-wrapper {
+    padding: 0;
+}
+
+.order-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.order-items-table thead {
+    background: #414f5f;
+    color: #fff;
+}
+
+.order-items-table th,
+.order-items-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: left;
+}
+
+.order-items-table tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.order-total-label {
+    text-align: right;
+    font-weight: 600;
+    background: #f7f7f7;
+}
+
+.order-total-value {
+    font-weight: 600;
+    background: #f7f7f7;
+}
+
+.order-product-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e1e5eb;
+
+}
+
+.order-no-image {
+    font-size: 12px;
+    color: #888;
+}
+
+@media (max-width: 768px) {
+    .order-detail {
+        padding: 16px;
+    }
+
+    .order-detail-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .order-info-col {
+        flex: 1 1 100%;
+    }
+}

@@ -1,0 +1,363 @@
+.dark-mode .dnedit-wrapper {
+    color: #e5e7eb;
+}
+
+.dark-mode .dnedit-card {
+    background: #181820;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+    border: 1px solid #2b2d3a;
+}
+
+.dark-mode .dnedit-title {
+    color: #f9fafb;
+}
+
+.dark-mode .dnedit-title i {
+    color: #38bdf8;
+}
+
+.dark-mode .dnedit-subtitle {
+    color: #9ca3af;
+}
+
+.dark-mode .dnedit-btn-back {
+    background: #181820;
+    border-color: #2b2d3a;
+    color: #e5e7eb;
+}
+
+.dark-mode .dnedit-btn-back:hover {
+    background: #252632;
+    border-color: #3b3d4e;
+}
+
+.dark-mode .dnedit-alert-error {
+    background: #3b0c10;
+    border-color: #ef4444;
+    color: #fecaca;
+}
+
+.dark-mode .dnedit-alert-success {
+    background: #022c22;
+    border-color: #22c55e;
+    color: #bbf7d0;
+}
+
+.dark-mode .dnedit-section-title {
+    color: #e5e7eb;
+}
+
+.dark-mode .dnedit-form-group label,
+.dark-mode .dnedit-logo-label,
+.dark-mode .dnedit-upload-label {
+    color: #e5e7eb;
+}
+
+.dark-mode .dnedit-input,
+.dark-mode .dnedit-textarea {
+    background: #020617;
+    border-color: #252632;
+    color: #e5e7eb;
+}
+
+.dark-mode .dnedit-input::placeholder,
+.dark-mode .dnedit-textarea::placeholder {
+    color: #6b7280;
+}
+
+.dark-mode .dnedit-input:focus,
+.dark-mode .dnedit-textarea:focus {
+    border-color: #4f46e5;
+    background: #020617;
+    box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.40);
+}
+
+.dark-mode .dnedit-input.readonly {
+    background: #111118;
+    color: #9ca3af;
+    border-color: #252632;
+}
+
+.dark-mode .dnedit-logo-preview img {
+    border-color: #2b2d3a;
+    background: #020617;
+}
+
+.dark-mode .dnedit-help-text {
+    color: #6b7280;
+}
+
+
+.dark-mode .dnedit-btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #ec4899);
+    color: #ffffff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+}
+
+.dark-mode .dnedit-btn-primary:hover {
+    opacity: 0.96;
+}
+
+.dark-mode .dnedit-btn-secondary {
+    background: #181820;
+    color: #e5e7eb;
+    border-color: #2b2d3a;
+}
+
+.dark-mode .dnedit-btn-secondary:hover {
+    background: #252632;
+}
+
+.dnedit-wrapper {
+    max-width: 1400px;
+    margin: 24px auto 32px;
+    padding: 0 8px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dnedit-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    margin-bottom: 16px;
+}
+
+.dnedit-header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.dnedit-header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dnedit-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dnedit-title i {
+    font-size: 22px;
+    color: #0ea5e9;
+}
+
+.dnedit-subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.dnedit-header-right {
+    display: flex;
+    align-items: center;
+}
+
+.dnedit-btn-back {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    color: #4b5563;
+    text-decoration: none;
+    background: #f9fafb;
+}
+
+.dnedit-btn-back:hover {
+    background: #e5e7eb;
+}
+
+.dnedit-alert {
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.dnedit-alert ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+.dnedit-alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.dnedit-alert-success {
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.dnedit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dnedit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 18px;
+}
+
+.dnedit-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 25px;
+}
+
+.dnedit-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 4px;
+}
+
+.dnedit-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dnedit-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.dnedit-input,
+.dnedit-textarea {
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    padding: 8px 10px;
+    font-size: 14px;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.dnedit-textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.dnedit-input:focus,
+.dnedit-textarea:focus {
+    border-color: #6366f1;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+
+.dnedit-input.readonly {
+    background: #f3f4f6;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+.dnedit-logo-block {
+    margin-bottom: 12px;
+}
+
+.dnedit-logo-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.dnedit-logo-preview {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 8px;
+}
+
+.dnedit-logo-preview img {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+}
+
+.dnedit-upload-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.dnedit-input-file {
+    width: 100%;
+    padding: 6px 0;
+    font-size: 13px;
+}
+
+.dnedit-help-text {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+
+.dnedit-bank-block {
+    margin-top: 8px;
+}
+
+.dnedit-form-actions {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dnedit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.dnedit-btn-primary {
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.dnedit-btn-primary:hover {
+    opacity: 0.95;
+}
+
+.dnedit-btn-secondary {
+    background: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+}
+
+.dnedit-btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+/* D*

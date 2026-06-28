@@ -7,18 +7,18 @@ use App\Models\DoanhNghiep;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ThongBao;
+use App\Models\SanPham;
 use Illuminate\Support\Facades\DB;
 use App\Models\BaiViet;
+use App\Models\DonHang;
 
 class DoanhNghiepController extends Controller
 {
-    // Hiển thị form đăng ký doanh nghiệp
     public function create()
     {
         return view('doanhnghiep.create');
     }
 
-    // Lưu thông tin doanh nghiệp
     public function store(Request $request)
     {
         $request->validate([
@@ -27,6 +27,9 @@ class DoanhNghiepController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png',
             'dia_chi' => 'nullable|string|max:255',
             'so_dien_thoai' => 'nullable|string|max:20',
+            'ngan_hang' => 'nullable|string|max:100',
+            'so_tai_khoan' => 'nullable|string|max:50',
+            'chu_tai_khoan' => 'nullable|string|max:100',
         ]);
 
         $logoPath = null;
@@ -34,48 +37,57 @@ class DoanhNghiepController extends Controller
             $logoPath = $request->file('logo')->store('logos', 'public');
         }
 
-        $doanhNghiep = DoanhNghiep::create([
+        DoanhNghiep::create([
             'user_id' => Auth::id(),
             'ten_cua_hang' => $request->ten_cua_hang,
             'mo_ta' => $request->mo_ta,
             'logo' => $logoPath,
             'dia_chi' => $request->dia_chi,
             'so_dien_thoai' => $request->so_dien_thoai,
+            'ngan_hang' => $request->ngan_hang,
+            'so_tai_khoan' => $request->so_tai_khoan,
+            'chu_tai_khoan' => $request->chu_tai_khoan,
             'trang_thai' => 'cho_duyet',
         ]);
-
-        // cập nhật quyền người dùng thành doanh nghiệp
-
 
         return redirect()->route('trangchu')->with('success', 'Đăng ký doanh nghiệp thành công! Hãy chờ admin duyệt.');
     }
 
-    // ===============================
-    // QUẢN LÝ DOANH NGHIỆP (ADMIN)
-    // ===============================
-
-    // Danh sách doanh nghiệp chờ duyệt
     public function index()
     {
-        $choDuyet = DoanhNghiep::where('trang_thai', 'cho_duyet')->get();
-        $hoatDong = DoanhNghiep::where('trang_thai', 'hoat_dong')->get();
-        $biTuChoi = DoanhNghiep::where('trang_thai', 'tu_choi')->get();
-        $tongUser = User::where('role', 'user')->count();
-        $tongBaiViet = BaiViet::count();
+        $choDuyet   = DoanhNghiep::where('trang_thai', 'cho_duyet')->get();
+        $hoatDong   = DoanhNghiep::where('trang_thai', 'hoat_dong')->get();
+        $biTuChoi   = DoanhNghiep::where('trang_thai', 'tu_choi')->get();
+
+        $tongUser        = User::where('role', 'user')->count();
+        $tongBaiViet     = BaiViet::count();
         $tongDoanhNghiep = DoanhNghiep::count();
 
-        // ⚙️ View mới
-        return view('admin.quanlydoanhnghiep', compact('choDuyet', 'hoatDong', 'biTuChoi', 'tongUser', 'tongBaiViet', 'tongDoanhNghiep'));
+        $stat_users     = $tongUser;
+        $stat_companies = $tongDoanhNghiep;
+        $stat_posts     = BaiViet::whereDate('created_at', now()->toDateString())->count();
+        $stat_alerts    = $choDuyet->count() + $biTuChoi->count();
+
+        return view('admin.quanlydoanhnghiep', compact(
+            'choDuyet',
+            'hoatDong',
+            'biTuChoi',
+            'tongUser',
+            'tongBaiViet',
+            'tongDoanhNghiep',
+            'stat_users',
+            'stat_companies',
+            'stat_posts',
+            'stat_alerts'
+        ));
     }
 
 
-    // Duyệt doanh nghiệp
     public function approve($id)
     {
         $doanhNghiep = DoanhNghiep::findOrFail($id);
         $doanhNghiep->update(['trang_thai' => 'hoat_dong']);
 
-        // Cập nhật vai trò người dùng
         $user = $doanhNghiep->user;
         $user->role = 'doanh_nghiep';
         $user->save();
@@ -83,7 +95,6 @@ class DoanhNghiepController extends Controller
         return redirect()->back()->with('success', 'Doanh nghiệp đã được duyệt!');
     }
 
-    // Từ chối doanh nghiệp
 
     public function reject($id)
     {
@@ -100,7 +111,6 @@ class DoanhNghiepController extends Controller
                     'link' => null,
                 ]);
 
-                // 🔄 Trả lại quyền người dùng thường
                 $user->update(['role' => 'user']);
             }
             $doanhNghiep->delete();
@@ -119,9 +129,8 @@ class DoanhNghiepController extends Controller
     {
         $user = auth()->user();
 
-        // Nếu user chưa có doanh nghiệp → tạo mặc định
         if (!$user->doanh_nghiep) {
-            $doanhNghiep = \App\Models\DoanhNghiep::create([
+            $doanhNghiep = DoanhNghiep::create([
                 'user_id' => $user->id,
                 'ten_cua_hang' => 'Doanh nghiệp của ' . $user->name,
                 'dia_chi' => 'Chưa cập nhật',
@@ -158,14 +167,15 @@ class DoanhNghiepController extends Controller
             return redirect()->route('doanhnghiep.create')
                 ->with('error', ' Bạn chưa đăng ký doanh nghiệp.');
         }
+        $totalOrders = DonHang::where('doanh_nghiep_id', $doanhNghiep->id)->count();
+        $totalProducts = SanPham::where('doanh_nghiep_id', $doanhNghiep->id)->count();
 
-        return view('doanhnghiep.thongtin', compact('doanhNghiep'));
+        return view('doanhnghiep.thongtin', compact('doanhNghiep', 'totalOrders', 'totalProducts'));
     }
     public function edit($id)
     {
-        $doanhNghiep = \App\Models\DoanhNghiep::findOrFail($id);
+        $doanhNghiep = DoanhNghiep::findOrFail($id);
 
-        // Chỉ cho phép doanh nghiệp của chính user chỉnh sửa
         if ($doanhNghiep->user_id !== Auth::id()) {
             abort(403, 'Bạn không có quyền chỉnh sửa doanh nghiệp này.');
         }
@@ -175,7 +185,7 @@ class DoanhNghiepController extends Controller
 
     public function update(Request $request, $id)
     {
-        $doanhNghiep = \App\Models\DoanhNghiep::findOrFail($id);
+        $doanhNghiep = DoanhNghiep::findOrFail($id);
 
         if ($doanhNghiep->user_id !== Auth::id()) {
             abort(403, 'Không được phép cập nhật doanh nghiệp này.');
@@ -187,9 +197,20 @@ class DoanhNghiepController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'dia_chi' => 'nullable|string|max:255',
             'so_dien_thoai' => 'nullable|string|max:20',
+            'ngan_hang' => 'nullable|string|max:100',
+            'so_tai_khoan' => 'nullable|string|max:50',
+            'chu_tai_khoan' => 'nullable|string|max:100',
         ]);
 
-        $data = $request->only(['ten_cua_hang', 'mo_ta', 'dia_chi', 'so_dien_thoai']);
+        $data = $request->only([
+            'ten_cua_hang',
+            'mo_ta',
+            'dia_chi',
+            'so_dien_thoai',
+            'ngan_hang',
+            'so_tai_khoan',
+            'chu_tai_khoan',
+        ]);
 
         if ($request->hasFile('logo')) {
             $data['logo'] = $request->file('logo')->store('logos', 'public');
@@ -198,6 +219,16 @@ class DoanhNghiepController extends Controller
         $doanhNghiep->update($data);
 
         return redirect()->route('doanhnghiep.thongtin')
-            ->with('success', ' Cập nhật thông tin doanh nghiệp thành công!');
+            ->with('success', 'Cập nhật thông tin doanh nghiệp thành công!');
+    }
+    public function sanPhamCuaDN($id)
+    {
+        $doanhNghiep = DoanhNghiep::findOrFail($id);
+
+        $sanPhams = SanPham::where('doanh_nghiep_id', $id)
+            ->where('trang_thai', '!=', 'an')
+            ->orderByDesc('created_at')
+            ->paginate(12);
+        return view('doanhnghiep.sanpham.sanphamcuadn', compact('doanhNghiep', 'sanPhams'));
     }
 }

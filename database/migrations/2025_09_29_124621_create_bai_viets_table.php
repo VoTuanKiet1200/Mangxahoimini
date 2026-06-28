@@ -15,17 +15,11 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->text('noi_dung')->nullable();
-
-            // Lưu nhiều ảnh (mảng JSON)
             $table->json('hinh_anh')->nullable();
-
-            // Mỗi bài viết 1 video (nếu có)
             $table->string('video')->nullable();
-
+            $table->unsignedBigInteger('luot_xem')->default(0);
             $table->timestamp('ngay_dang')->useCurrent();
             $table->timestamps();
-
-            // Khóa ngoại
             $table->foreign('user_id')
                 ->references('id')
                 ->on('users')

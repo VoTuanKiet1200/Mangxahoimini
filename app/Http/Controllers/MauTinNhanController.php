@@ -8,9 +8,7 @@ use App\Models\MauTinNhan;
 
 class MauTinNhanController extends Controller
 {
-    /**
-     * 🟢 Lấy màu giữa mình và bạn bè
-     */
+
     public function layMau($friendId)
     {
         $userId = Auth::id();
@@ -26,9 +24,7 @@ class MauTinNhanController extends Controller
         ]);
     }
 
-    /**
-     * 🔵 Lưu hoặc cập nhật màu chat
-     */
+
     public function luuMau(Request $request)
     {
         $userId = Auth::id();
@@ -45,17 +41,13 @@ class MauTinNhanController extends Controller
         return response()->json(['success' => true]);
     }
 
-    /**
-     * 🧩 Đảm bảo (mình, bạn) luôn theo thứ tự tăng
-     */
+
     private function sapXepCap($a, $b)
     {
         return ($a < $b) ? [$a, $b] : [$b, $a];
     }
 
-    /**
-     * 🟣 Lưu ảnh nền chat
-     */
+
     public function luuAnhNen(Request $request)
     {
         $request->validate([
@@ -75,9 +67,7 @@ class MauTinNhanController extends Controller
         return response()->json(['success' => true]);
     }
 
-    /**
-     * 🔴 Xóa ảnh nền chat
-     */
+
     public function xoaAnhNen(Request $request)
     {
         $userId = Auth::id();

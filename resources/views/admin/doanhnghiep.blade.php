@@ -1,86 +1,186 @@
 @extends('admin.dashboard')
 
 @section('title', 'Quản lý doanh nghiệp')
+
 <link rel="stylesheet" href="{{ asset('public/css/admin-dsdoanhnghiep.css') }}">
+@section('stat_users', $stat_users)
+@section('stat_companies', $stat_companies)
+@section('stat_posts', $stat_posts)
+@section('stat_alerts', $stat_alerts)
 
+@section('stat_alerts_note', 'Báo cáo vi phạm / tài khoản chờ xử lý')
 @section('quanly')
-<div class="dashboard-container">
-    <h2 class="dashboard-title">Danh sách doanh nghiệp</h2>
+<div class="company-management">
 
-    <div class="dashboard-stats">
-        <a href="{{ route('admin.baiviet') }}">
-            <div class="dashboard-card" data-aos="fade-right">
+    <div class="admin-card company-header-card">
+        <div class="company-header-left">
+            <h2 class="company-page-title">
+                <i class="bi bi-building"></i>
+                Danh sách doanh nghiệp
+            </h2>
+            <p class="company-page-subtitle">
+                Quản lý gian hàng doanh nghiệp, thông tin thanh toán và trạng thái hoạt động trên hệ thống.
+            </p>
+        </div>
 
-                <strong>{{ $tongBaiViet }}</strong>
-                <span>Tổng bài viết</span>
+        <div class="company-header-right">
+            <div class="company-stat-pill">
+                <span class="label">Tổng doanh nghiệp</span>
+                <span class="value1">{{ $tongDoanhNghiep ?? $doanhNghiep->total() }}</span>
             </div>
-        </a>
-        <a href="{{ route('admin.nguoidung') }}">
-            <div class="dashboard-card" data-aos="fade-up">
-                <strong>{{ $tongUser }}</strong>
-                <span>Tổng người đăng</span>
+
+            <div class="company-stat-pill muted">
+                <span class="label">Tổng bài viết có sản phẩm</span>
+                <span class="value1">{{ $tongBaiVietSP ?? '-' }}</span>
             </div>
-        </a>
-        <a href="{{ route('admin.doanhnghiep.index') }}">
-            <div class="dashboard-card" data-aos="fade-right">
-                <strong>{{ $tongDoanhNghiep }}</strong>
-                <span>Doanh nghiệp</span>
-            </div>
-        </a>
+        </div>
     </div>
 
-    <h3 class="dashboard-subtitle">Tài khoản doanh nghiệp</h3>
+    <div class="admin-card company-table-card">
 
-    <table class="dashboard-table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Tên doanh nghiệp</th>
-                <th>Email</th>
-                <th>Trạng thái</th>
-                <th>Ngày tạo</th>
-                <th>Hành động</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($doanhNghiep as $dn)
-            <tr>
-                <td>{{ $dn->id }}</td>
-                <td>{{ $dn->name ?? $dn->username }}</td>
-                <td>{{ $dn->email }}</td>
-                <td>
-                    <span class="status {{ $dn->trang_thai === 'hoat_dong' ? 'active' : 'inactive' }}">
-                        {{ $dn->trang_thai === 'hoat_dong' ? 'Hoạt động' : 'Vô hiệu hóa' }}
-                    </span>
-                </td>
-                <td>{{ $dn->created_at->diffForHumans() }}</td>
-                <td>
-                    @if(Auth::id() !== $dn->id)
-                    <form action="{{ route('admin.toggleUser', $dn->id) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                            class="btn-status {{ $dn->trang_thai === 'hoat_dong' ? 'btn-disable' : 'btn-enable' }}">
-                            @if($dn->trang_thai === 'hoat_dong')
-                            <i class="bi bi-lock-fill"></i>
+        <div class="company-toolbar">
+            <form action="{{ route('admin.doanhnghiep.list') }}" method="GET" class="search-form">
+                <div class="search-input-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text"
+                        name="keyword"
+                        value="{{ request('keyword') }}"
+                        class="search-input"
+                        placeholder="Tìm theo tên cửa hàng hoặc chủ sở hữu...">
+                </div>
+                <button type="submit" class="search-button">
+                    Tìm kiếm
+                </button>
+                @if(request('keyword'))
+                <a href="{{ route('admin.doanhnghiep.list') }}" class="search-clear">Xóa lọc</a>
+                @endif
+            </form>
+
+            <form action="{{ url()->current() }}" method="GET" class="pagination-formtop">
+                @if(request('keyword'))
+                <input type="hidden" name="keyword" value="{{ request('keyword') }}">
+                @endif
+                <label class="trang" for="pageInput">Nhảy đến trang:</label>
+                <input type="number"
+                    id="pageInput"
+                    name="page"
+                    min="1"
+                    max="{{ $doanhNghiep->lastPage() }}"
+                    value="{{ $doanhNghiep->currentPage() }}"
+                    class="page-input">
+                <button type="submit" class="btn-page-go">Go</button>
+            </form>
+        </div>
+
+        <div class="table-responsive company-table-wrap">
+            <table class="admin-table company-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên cửa hàng</th>
+                        <th>Chủ sở hữu</th>
+                        <th>Ngân hàng</th>
+                        <th>Số tài khoản</th>
+                        <th>Tên tài khoản</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-center">Xóa</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse($doanhNghiep as $dn)
+                    <tr>
+                        <td>{{ ($doanhNghiep->currentPage() - 1) * $doanhNghiep->perPage() + $loop->iteration }}</td>
+
+                        <td>
+                            <div class="company-name-cell">
+                                <span class="store-name">{{ $dn->ten_cua_hang }}</span>
+                                @if(!empty($dn->dia_chi))
+                                <span class="store-address">{{ $dn->dia_chi }}</span>
+                                @endif
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="owner-cell">
+                                <div class="avatar-placeholder">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div class="owner-text">
+                                    <div class="owner-name">
+                                        {{ $dn->user->name ?? 'Không rõ' }}
+                                    </div>
+                                    @if(!empty($dn->user->email))
+                                    <div class="owner-email">
+                                        {{ $dn->user->email }}
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>{{ $dn->ngan_hang ?? '—' }}</td>
+                        <td>{{ $dn->so_tai_khoan ?? '—' }}</td>
+                        <td>{{ $dn->chu_tai_khoan ?? '—' }}</td>
+
+                        <td>
+                            @php
+                            $status = $dn->trang_thai;
+                            @endphp
+                            @if($status === 'hoat_dong')
+                            <span class="status-badge status-active">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Hoạt động
+                            </span>
+                            @elseif($status === 'tam_khoa')
+                            <span class="status-badge status-warning">
+                                <i class="bi bi-pause-circle-fill"></i>
+                                Tạm khóa
+                            </span>
                             @else
-                            <i class="bi bi-unlock-fill"></i>
+                            <span class="status-badge status-inactive">
+                                <i class="bi bi-slash-circle-fill"></i>
+                                {{ ucfirst(str_replace('_', ' ', $status)) }}
+                            </span>
                             @endif
-                        </button>
-                    </form>
-                    @else
-                    <em>Không thể thao tác</em>
-                    @endif
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
+                        </td>
 
-    <div class="pagination-wrapper">
-        {{ $doanhNghiep->links() }}
+                        <td>
+                            <span class="time-text">
+                                {{ $dn->created_at->format('d/m/Y H:i') }}
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+                            <form action="{{ route('admin.doanhnghiep.xoa', $dn->id) }}"
+                                method="POST"
+                                class="delete-form"
+                                onsubmit="return confirm('Bạn có chắc muốn xóa doanh nghiệp này?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-delete-company">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">
+                            Không có doanh nghiệp nào phù hợp với điều kiện lọc.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-wrapper">
+            {{ $doanhNghiep->withQueryString()->links() }}
+        </div>
     </div>
 </div>
-<script src="{{ asset('public/js/hieuungso.js') }}"></script>
 
+<script src="{{ asset('public/js/hieuungso.js') }}"></script>
 @endsection

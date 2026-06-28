@@ -13,7 +13,7 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        return view('auth.auth'); // dùng chung view cho login + register
+        return view('auth.register');
     }
 
     public function register(Request $request)
@@ -28,27 +28,24 @@ class RegisterController extends Controller
             'anh_dai_dien'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif', 'max:2048'],
         ]);
 
-        // Xử lý upload ảnh đại diện (nếu có)
         $avatarPath = null;
         if ($request->hasFile('anh_dai_dien')) {
             $avatarPath = $request->file('anh_dai_dien')->store('avatars', 'public');
-            // => lưu vào storage/app/public/avatars
         }
 
         $user = User::create([
             'name'          => $data['name'],
             'username'      => $data['username'],
             'email'         => $data['email'],
-            'role'          => 'user', // mặc định user
+            'role'          => 'user',
             'password'      => Hash::make($data['password']),
             'so_dien_thoai' => $data['so_dien_thoai'] ?? null,
             'ngay_sinh'     => $data['ngay_sinh'] ?? null,
-            'anh_dai_dien'  => $avatarPath, // đường dẫn ảnh
+            'anh_dai_dien'  => $avatarPath,
         ]);
 
         Auth::login($user);
 
-        // ✅ chuyển về trang chủ hoặc trang success
         return view('auth.success');
     }
 }

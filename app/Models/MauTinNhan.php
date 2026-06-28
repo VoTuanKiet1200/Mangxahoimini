@@ -14,13 +14,11 @@ class MauTinNhan extends Model
 
     public $timestamps = false;
 
-    // Người dùng (mình)
     public function userMinh()
     {
         return $this->belongsTo(User::class, 'user_minh_id');
     }
 
-    // Người bạn
     public function banBe()
     {
         return $this->belongsTo(User::class, 'ban_be_id');

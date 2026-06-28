@@ -16,6 +16,9 @@ class DoanhNghiep extends Model
         'logo',
         'dia_chi',
         'so_dien_thoai',
+        'ngan_hang',
+        'so_tai_khoan',
+        'chu_tai_khoan',
         'trang_thai'
     ];
 

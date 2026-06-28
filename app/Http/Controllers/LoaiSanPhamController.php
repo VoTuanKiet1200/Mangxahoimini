@@ -4,17 +4,29 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\LoaiSanPham;
+use App\Models\User;
+use App\Models\DoanhNghiep;
+use App\Models\BaiViet;
 
 class LoaiSanPhamController extends Controller
 {
-    // Danh sách loại sản phẩm
     public function index()
     {
         $loaiSanPham = LoaiSanPham::orderBy('id', 'asc')->get();
-        return view('admin.loaisanpham', compact('loaiSanPham'));
+
+        $stat_users     = User::where('role', 'user')->count();
+        $stat_companies = DoanhNghiep::count();
+        $stat_posts     = BaiViet::count();
+        $stat_alerts    = 0;
+        return view('admin.loaisanpham', compact(
+            'loaiSanPham',
+            'stat_users',
+            'stat_companies',
+            'stat_posts',
+            'stat_alerts'
+        ));
     }
 
-    // Thêm mới
     public function store(Request $request)
     {
         $request->validate([
@@ -30,7 +42,6 @@ class LoaiSanPhamController extends Controller
         return redirect()->route('admin.loaisp.danhsach')->with('success', 'Thêm loại sản phẩm thành công!');
     }
 
-    // Cập nhật
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -44,7 +55,6 @@ class LoaiSanPhamController extends Controller
         return redirect()->route('admin.loaisp.danhsach')->with('success', 'Cập nhật loại sản phẩm thành công!');
     }
 
-    // Xóa
     public function destroy($id)
     {
         $loai = LoaiSanPham::findOrFail($id);

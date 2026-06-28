@@ -581,3 +581,192 @@
     background: #e03131;
     transform: scale(1.05);
 }
+
+.msg.call {
+    padding: 10px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    max-width: 350px;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.bubble-call {
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    word-wrap: break-word;
+    max-width: 300px;
+    white-space: pre-wrap;
+    margin-bottom: 0px;
+
+}
+
+.msg.me .bubble-call {
+    background-color: #ffffff;
+    color: #eb4848;
+}
+
+.msg.you .bubble-call {
+    background-color: #ffffff;
+    color: #ff6a6a;
+}
+
+.call-again {
+    background-color: #abf337;
+    color: rgb(255, 255, 255);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 0px;
+    display: inline-block;
+    transition: background-color 0.3s ease-in-out;
+    align-self: flex-end;
+}
+
+
+
+
+/* =========================
+   RESPONSIVE CHAT
+   Breakpoints khớp nav: 992 / 768 / 480
+   ========================= */
+
+/* --- Tablet (<= 992px) --- */
+@media (max-width: 992px) {
+    #chatContainer {
+        right: 12px;
+        margin-right: 0;
+        /* ✅ bỏ chừa 300px vì sidebar-right đã toggle */
+        bottom: 12px;
+        gap: 10px;
+        z-index: 9999;
+    }
+
+    .chat-box {
+        width: 320px;
+        height: 420px;
+        max-height: 70vh;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .chat-messages {
+        max-height: none;
+        /* để flex:1 tự co giãn theo height */
+    }
+}
+
+
+/* --- Mobile (<= 768px) --- */
+@media (max-width: 768px) {
+
+    /* container chiếm full ngang, nằm trên bottom bar nav-center */
+    #chatContainer {
+        left: 10px;
+        right: 10px;
+        margin-right: -50px;
+        bottom: 76px;
+        /* ✅ chừa chỗ cho bottom bar (.nav-center) */
+        flex-direction: column;
+        /* nếu bạn mở nhiều chat => xếp dọc */
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    /* chat full width */
+    .chat-box {
+        width: 80%;
+        height: 70vh;
+        /* bạn chỉnh 65-80vh tuỳ */
+        max-height: 70vh;
+        border-radius: 16px;
+    }
+
+    .chat-header {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .chat-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .chat-messages {
+        padding: 10px;
+        max-height: none;
+    }
+
+    #chatForm {
+        padding: 8px 10px;
+    }
+
+    #chatInput {
+        font-size: 14px;
+    }
+
+    .sendMessage {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* overlay tuỳ chọn: đừng quá to và không tràn màn hình */
+    .chat-overlay {
+        right: 10px;
+        top: 44px;
+        width: 200px;
+        height: auto;
+        max-height: 220px;
+        overflow: auto;
+    }
+
+    /* theme overlay: danh sách nền 2 cột cho dễ nhìn */
+    .preset-bg-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* --- Small mobile (<= 480px) --- */
+@media (max-width: 480px) {
+    #chatContainer {
+        left: 8px;
+        right: 8px;
+        bottom: 76px;
+        gap: 8px;
+    }
+
+    .chat-box {
+        height: 72vh;
+        max-height: 72vh;
+        border-radius: 14px;
+    }
+
+    .bubble {
+        font-size: 13px;
+        padding: 7px 10px;
+    }
+
+    .chat-tools button {
+        font-size: 18px;
+    }
+
+    .overlay-table td:first-child {
+        width: 88px;
+        font-size: 12px;
+    }
+
+    .preset-bg-list {
+        grid-template-columns: 1fr;
+        /* 1 cột cho màn bé */
+    }
+}

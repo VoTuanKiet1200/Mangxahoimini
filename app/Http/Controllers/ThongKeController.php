@@ -16,18 +16,15 @@ class ThongKeController extends Controller
     {
         $user = Auth::user();
 
-        // ✅ Kiểm tra quyền
         if ($user->role !== 'doanh_nghiep') {
             abort(403, 'Bạn không có quyền truy cập.');
         }
 
-        // ✅ Lấy doanh nghiệp tương ứng với user
         $doanhNghiep = DoanhNghiep::where('user_id', $user->id)->first();
         if (!$doanhNghiep) {
             return redirect()->back()->with('error', 'Không tìm thấy doanh nghiệp của bạn.');
         }
 
-        // 📊 Thống kê theo ngày
         $thongKes = DB::table('thong_ke_ban_hang')
             ->where('doanh_nghiep_id', $doanhNghiep->id)
             ->whereYear('thoi_gian', Carbon::now()->year)
@@ -38,7 +35,6 @@ class ThongKeController extends Controller
         $doanhThu = $thongKes->pluck('tong_doanh_thu');
         $soDonHang = $thongKes->pluck('so_don_hang');
 
-        // 📅 Thống kê theo tháng (năm hiện tại)
         $thongKeThang = DB::table('thong_ke_ban_hang')
             ->selectRaw('MONTH(thoi_gian) as thang, SUM(tong_doanh_thu) as tong_doanh_thu, SUM(so_don_hang) as tong_don_hang')
             ->where('doanh_nghiep_id', $doanhNghiep->id)
@@ -51,7 +47,6 @@ class ThongKeController extends Controller
         $doanhThuThang = $thongKeThang->pluck('tong_doanh_thu');
         $soDonHangThang = $thongKeThang->pluck('tong_don_hang');
 
-        // 📈 Trả dữ liệu sang view
         return view('doanhnghiep.thongke.bieudo', compact(
             'ngay',
             'doanhThu',
@@ -73,14 +68,15 @@ class ThongKeController extends Controller
         $topSanPham = SanPham::select(
             'san_pham.id',
             'san_pham.ten_san_pham',
+            'san_pham.ten_san_pham_slug',
             'san_pham.hinh_anh',
             DB::raw('COALESCE(SUM(chi_tiet_don_hang.so_luong), 0) as tong_ban')
         )
             ->leftJoin('chi_tiet_don_hang', 'chi_tiet_don_hang.san_pham_id', '=', 'san_pham.id')
             ->where('san_pham.doanh_nghiep_id', $doanhNghiep->id)
-            ->groupBy('san_pham.id', 'san_pham.ten_san_pham', 'san_pham.hinh_anh')
+            ->groupBy('san_pham.id', 'san_pham.ten_san_pham', 'san_pham.ten_san_pham_slug', 'san_pham.hinh_anh')
             ->orderByDesc('tong_ban')
-            ->limit(10)
+            ->limit(5)
             ->get();
         return view('doanhnghiep.sanpham.topban', compact('topSanPham'));
     }

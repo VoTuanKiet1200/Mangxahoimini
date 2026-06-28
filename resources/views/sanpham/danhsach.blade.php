@@ -2,112 +2,130 @@
 <link rel="stylesheet" href="{{ asset('public/css/sanphamds.css') }}">
 @section('title', 'Danh sách sản phẩm')
 
-
 @section('full')
 <div class="page-wrapper">
-
-    <div class="sidebar-left">
-        <ul>
-        </ul>
-    </div>
     <div class="product-list-container">
 
 
         <form action="{{ route('sanpham.index') }}" method="GET" class="search-barsp">
-            <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm sản phẩm..."
-                class="search-inputsp">
+            <input type="text" name="keyword" value="{{ request('keyword') }}"
+                placeholder="Tìm sản phẩm..." class="search-inputsp">
+
             @if(request('loai'))
             <input type="hidden" name="loai" value="{{ request('loai') }}">
             @endif
+
             <button type="submit" class="search-btnsp"><i class="bi bi-search"></i></button>
         </form>
 
+
         @if($loaiSanPhams->isNotEmpty())
         <div class="category-bar">
-            <a href="{{ route('sanpham.index') }}" class="category-item all {{ request('loai') ? '' : 'active' }}">Tất cả</a>
+            <a href="{{ route('sanpham.index') }}"
+                class="category-item all {{ request('loai') ? '' : 'active' }}">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                <span>Tất cả</span>
+            </a>
+            @php
+            $iconMap = [
+            'Đồ chơi' => 'bi-controller',
+            'Công nghệ' => 'bi-cpu',
+            'Thực phẩm' => 'bi-basket',
+            'Thời trang' => 'bi-bag',
+            'Làm đẹp' => 'bi-heart',
+            'Gia dụng' => 'bi-house',
+            'Sách' => 'bi-book',
+            'Phụ kiện' => 'bi-smartwatch',
+            'Đồ gia dụng' => 'bi-house-gear',
+            'Thể thao' => 'bi-bicycle',
+            ];
+            @endphp
+
             @foreach($loaiSanPhams as $loai)
+            @php
+            $icon = $iconMap[$loai->ten_loai] ?? 'bi-tag';
+            @endphp
+
             <a href="{{ route('sanpham.index', ['loai' => $loai->id]) }}"
                 class="category-item {{ request('loai') == $loai->id ? 'active' : '' }}">
-                {{ $loai->ten_loai }}
+                <i class="bi {{ $icon }}"></i>
+                <span>{{ $loai->ten_loai }}</span>
             </a>
             @endforeach
         </div>
         @endif
-        <h2 class="page-title">Danh sách sản phẩm</h2>
+
+
+
+
+
+
         @if($sanPhams->isEmpty())
-        <p class="empty-text">Chưa có sản phẩm nào được đăng.</p>
+        <p class="empty-text">Không tìm thấy sản phẩm nào phù hợp.</p>
         @else
-        <div class="product-grid">
+
+        <div id="product-container" class="product-grid">
             @foreach($sanPhams as $sp)
-            @php
-            // Giải mã mảng ảnh an toàn
-            $images = json_decode($sp->hinh_anh, true);
-            $firstImage = (is_array($images) && count($images) > 0)
-            ? $images[0]
-            : 'img/no-image.png';
-            @endphp
-
-            <div class="product-card">
-                <a href="{{ route('sanpham.chitiet', $sp->id) }}" class="product-link">
-
-                    <div class="product-img">
-                        <img
-                            src="{{ asset('public/storage/' . $firstImage) }}"
-                            onerror="this.onerror=null;this.src='{{ asset('public/storage/img/no-image.png') }}';"
-                            alt="{{ $sp->ten_san_pham }}">
-                    </div>
-
-
-                    <div class="product-info">
-                        <h3>{{ $sp->ten_san_pham }}</h3>
-                        @php
-                        $avgRating = round($sp->danhGia->avg('so_sao'), 1);
-                        @endphp
-
-                        @if($sp->danhGia->count() > 0)
-                        <p class="rating">
-                            @for($i = 1; $i <= 5; $i++)
-                                <i class="bi {{ $i <= $avgRating ? 'bi-star-fill text-warning' : 'bi-star' }}"></i>
-                                @endfor
-                                <span>({{ $sp->danhGia->count() }})</span>
-
-                        </p>
-                        @else
-                        <p class="rating-no">Chưa có đánh giá</p>
-                        @endif
-                        @if ($sp->gia_sau_khuyen_mai < $sp->gia)
-                            <p class="price">
-                                <span class="old-price" style="text-decoration: line-through; color: #888;">
-                                    {{ number_format($sp->gia, 0, ',', '.') }}₫
-                                </span>
-                                <span class="new-price" style="color: #e53935; font-weight: bold; margin-left: 8px;">
-                                    {{ number_format($sp->gia_sau_khuyen_mai, 0, ',', '.') }}₫
-                                </span>
-                                <span class="discount" style="color: #2e7d32; font-size: 0.9em; margin-left: 4px;">
-                                    -{{ number_format(100 - ($sp->gia_sau_khuyen_mai / $sp->gia * 100), 0) }}%
-                                </span>
-                            </p>
-                            @else
-                            <p class="price">{{ number_format($sp->gia, 0, ',', '.') }}₫</p>
-                            @endif
-                            <p class="loai">{{ $sp->loaiSanPham->ten_loai ?? 'Không rõ loại' }}</p>
-                            <p class="doanhnghiep">
-                                Tên doanh nghiệp: {{ $sp->doanhNghiep->ten_cua_hang ?? 'Doanh nghiệp ẩn danh' }}
-                            </p>
-                            <p class="mota">{{ Str::limit($sp->mo_ta, 80, '...') }}</p>
-
-                            @if($sp->so_luong == 0)
-                            <p class="het-hang">Hết hàng</p>
-                            @else
-                            <p class="soluong">Số lượng: {{ $sp->so_luong }}</p>
-                            @endif
-                    </div>
-                </a>
-            </div>
+            @include('sanpham.partials.card', ['sp' => $sp])
             @endforeach
         </div>
 
+        <div id="loading" style="text-align:center; padding:20px; display:none;">
+            <img src="{{ asset('public/loading/loading.gif') }}" width="40">
+        </div>
+
         @endif
+
     </div>
 </div>
+
+<script>
+    let offsetSP = 20;
+    let isLoadingSP = false;
+    let stopLoadingSP = false;
+
+    const keywordSP = @json(request('keyword'));
+    const loaiSP = @json(request('loai'));
+
+    async function loadMoreProducts() {
+        if (isLoadingSP || stopLoadingSP) return;
+
+        isLoadingSP = true;
+        document.getElementById('loading').style.display = 'block';
+
+        const params = new URLSearchParams({
+            offset: offsetSP,
+            keyword: keywordSP || '',
+            loai: loaiSP || ''
+        });
+
+        const res = await fetch("{{ route('sanpham.loadmore') }}?" + params.toString());
+        const data = await res.json();
+
+        if (data.success && data.count > 0) {
+            document.getElementById('product-container')
+                .insertAdjacentHTML('beforeend', data.html);
+
+            offsetSP += data.count;
+        } else {
+            stopLoadingSP = true;
+        }
+
+        document.getElementById('loading').style.display = 'none';
+        isLoadingSP = false;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (stopLoadingSP) return;
+
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 300) {
+            loadMoreProducts();
+        }
+    });
+</script>
+<script>
+    console.log("LOAD-MORE URL:", "{{ route('sanpham.loadmore') }}");
+</script>
+
+
 @endsection

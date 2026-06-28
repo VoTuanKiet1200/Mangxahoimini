@@ -13,11 +13,11 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\SanPhamExport;
 use App\Exports\KhuyenMai;
 
+use App\Models\ChiTietDonHang;
+use Illuminate\Support\Facades\DB;
+
 class SanPhamController extends Controller
 {
-    /**
-     * 🟢 Hiển thị form đăng sản phẩm cho doanh nghiệp đã được duyệt
-     */
     public function create()
     {
         $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())
@@ -34,9 +34,6 @@ class SanPhamController extends Controller
         return view('doanhnghiep.dangsanpham', compact('doanhNghiep', 'loaiSanPham'));
     }
 
-    /**
-     * 🟡 Lưu sản phẩm mới vào cơ sở dữ liệu
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -78,56 +75,210 @@ class SanPhamController extends Controller
             ->with('success', 'Đăng sản phẩm thành công!');
     }
 
-    /**
-     * 🔵 Hiển thị danh sách toàn bộ sản phẩm (trang chung)
-     */
     public function index(Request $request)
     {
-        // 🟢 Lấy tất cả loại sản phẩm để hiển thị hàng ngang
+        $user = auth()->user();
+        $userId = $user ? $user->id : null;
+
         $loaiSanPhams = LoaiSanPham::all();
 
-        // 🟢 Truy vấn danh sách sản phẩm
-        $query = SanPham::with(['doanhNghiep', 'loaiSanPham'])
-            ->where('trang_thai', 'con_hang');
+        $keyword = trim($request->input('keyword', ''));
+        $loaiId  = $request->input('loai');
 
-        // Nếu có lọc theo loại sản phẩm (ví dụ ?loai=2)
-        if ($request->has('loai')) {
-            $query->where('loai_id', $request->loai);
-        }
-        if ($request->filled('keyword')) {
-            $query->where('ten_san_pham', 'like', '%' . $request->keyword . '%');
-        }
-        $sanPhams = $query->orderBy('id', 'desc')->get();
+        $isSearch = ($keyword !== '') || !empty($loaiId);
 
-        // 🟢 Trả dữ liệu ra view
-        return view('sanpham.danhsach', compact('sanPhams', 'loaiSanPhams'));
+        if ($isSearch) {
+            $query = SanPham::with(['doanhNghiep', 'loaiSanPham'])
+                ->where('trang_thai', 'con_hang');
+
+            if ($keyword !== '') {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('ten_san_pham', 'like', "%{$keyword}%")
+                        ->orWhere('mo_ta', 'like', "%{$keyword}%");
+                });
+            }
+
+            if (!empty($loaiId)) {
+                $query->where('loai_id', $loaiId);
+            }
+
+            $sanPhams = $query->orderByDesc('created_at')
+                ->take(20)
+                ->get();
+
+            return view('sanpham.danhsach', [
+                'sanPhams'         => $sanPhams,
+                'loaiSanPhams'     => $loaiSanPhams,
+                'isRecommendation' => false,
+            ]);
+        }
+
+        $goiY = $this->getGoiYSanPham($userId);
+
+        $sanPhams = $goiY->take(20);
+
+        return view('sanpham.danhsach', [
+            'sanPhams'         => $sanPhams,
+            'loaiSanPhams'     => $loaiSanPhams,
+            'isRecommendation' => true,
+        ]);
+    }
+    private function getGoiYSanPham($userId)
+    {
+        if (!$userId) {
+            return SanPham::where('trang_thai', 'con_hang')
+                ->inRandomOrder()
+                ->limit(200)
+                ->get();
+        }
+
+        $spDaThich = SanPham::whereIn('id', function ($q) use ($userId) {
+            $q->select('san_pham_id')->from('luot_thich')
+                ->where('user_id', $userId)->whereNotNull('san_pham_id');
+        })->get();
+
+        $loaiDaThich = $spDaThich->pluck('loai_id')->unique()->toArray();
+
+        $spCungLoai = collect();
+        if (!empty($loaiDaThich)) {
+            $spCungLoai = SanPham::whereIn('loai_id', $loaiDaThich)
+                ->whereNotIn('id', $spDaThich->pluck('id'))
+                ->limit(30)
+                ->get();
+        }
+
+        $spLikeBaiViet = SanPham::whereIn('id', function ($q) use ($userId) {
+            $q->select('san_pham_id')->from('bai_viet')
+                ->whereIn('id', function ($sub) use ($userId) {
+                    $sub->select('bai_viet_id')->from('luot_thich')
+                        ->where('user_id', $userId);
+                });
+        })
+            ->whereNotIn('id', $spDaThich->pluck('id'))
+            ->whereNotIn('id', $spCungLoai->pluck('id'))
+            ->limit(30)
+            ->get();
+
+        $spXem = SanPham::whereIn('id', function ($q) {
+            $q->select('san_pham_id')->from('bai_viet')
+                ->orderBy('luot_xem', 'desc');
+        })
+            ->limit(30)
+            ->get();
+
+        $goiY = collect()
+            ->merge($spDaThich)
+            ->merge($spCungLoai)
+            ->merge($spLikeBaiViet)
+            ->merge($spXem)
+            ->unique('id')
+            ->values();
+
+        if ($goiY->count() < 200) {
+            $missing = 200 - $goiY->count();
+            $random = SanPham::whereNotIn('id', $goiY->pluck('id'))
+                ->inRandomOrder()
+                ->limit($missing)
+                ->get();
+            $goiY = $goiY->merge($random)->values();
+        }
+
+        return $goiY;
+    }
+    public function loadMore(Request $request)
+    {
+        $userId = auth()->id();
+        $offset = (int) $request->input('offset', 0);
+
+        $keyword = trim($request->input('keyword', ''));
+        $loaiId  = $request->input('loai');
+
+        $isSearch = ($keyword !== '') || !empty($loaiId);
+
+        if ($isSearch) {
+            $query = SanPham::with(['doanhNghiep', 'loaiSanPham'])
+                ->where('trang_thai', 'con_hang');
+
+            if ($keyword !== '') {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('ten_san_pham', 'like', "%{$keyword}%")
+                        ->orWhere('mo_ta', 'like', "%{$keyword}%");
+                });
+            }
+
+            if (!empty($loaiId)) {
+                $query->where('loai_id', $loaiId);
+            }
+
+            $sanPhams = $query->orderByDesc('created_at')
+                ->skip($offset)
+                ->take(20)
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'html'    => view('sanpham.partials.item', [
+                    'sanPhams' => $sanPhams
+                ])->render(),
+                'count'   => $sanPhams->count(),
+            ]);
+        }
+
+        $goiY = $this->getGoiYSanPham($userId);
+
+        $items = $goiY->slice($offset, 20)->values();
+
+        return response()->json([
+            'success' => true,
+            'html'    => view('sanpham.partials.item', [
+                'sanPhams' => $items
+            ])->render(),
+            'count'   => $items->count()
+        ]);
     }
 
 
-    /**
-     * 🟠 Quản lý sản phẩm của doanh nghiệp (chỉ doanh nghiệp đã được duyệt)
-     */
-    public function indexQuanLy()
+    public function indexQuanLy(Request $request)
     {
         $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())
             ->where('trang_thai', 'hoat_dong')
             ->first();
 
         if (!$doanhNghiep) {
-            return redirect()->route('trangchu')->with('error', 'Tài khoản doanh nghiệp của bạn chưa được duyệt.');
+            return redirect()->route('trangchu')
+                ->with('error', 'Tài khoản doanh nghiệp của bạn chưa được duyệt.');
         }
 
-        $sanPhams = SanPham::where('doanh_nghiep_id', $doanhNghiep->id)
-            ->with('loaiSanPham')
-            ->orderBy('id', 'desc')
-            ->paginate(10);
+        $baseQuery = SanPham::where('doanh_nghiep_id', $doanhNghiep->id);
 
-        return view('doanhnghiep.sanpham.index', compact('sanPhams', 'doanhNghiep'));
+        $tongSanPham   = (clone $baseQuery)->count();
+        $tongConHang   = (clone $baseQuery)->where('so_luong', '>', 0)->count();
+        $tongHetHang   = (clone $baseQuery)->where('so_luong', '<=', 0)->count();
+
+        $keyword = trim($request->input('keyword', ''));
+        $sanPhamQuery = clone $baseQuery;
+
+        if ($keyword !== '') {
+            $sanPhamQuery->where('ten_san_pham', 'like', "%{$keyword}%");
+        }
+
+        $sanPhams = $sanPhamQuery
+            ->with('loaiSanPham')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->appends(['keyword' => $keyword]);
+
+        return view('doanhnghiep.sanpham.index', compact(
+            'sanPhams',
+            'doanhNghiep',
+            'tongSanPham',
+            'tongConHang',
+            'tongHetHang',
+            'keyword'
+        ));
     }
 
-    /**
-     * 🟤 Hiển thị form sửa sản phẩm
-     */
+
     public function edit($id)
     {
         $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())->firstOrFail();
@@ -141,9 +292,6 @@ class SanPhamController extends Controller
         return view('doanhnghiep.sanpham.edit', compact('sanPham', 'loaiSanPham'));
     }
 
-    /**
-     * 🔴 Xử lý cập nhật sản phẩm
-     */
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -156,17 +304,14 @@ class SanPhamController extends Controller
             'hinh_anh.*' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Lấy doanh nghiệp của người đăng nhập
         $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())
             ->where('trang_thai', 'hoat_dong')
             ->firstOrFail();
 
-        // Tìm sản phẩm thuộc doanh nghiệp đó
         $sanPham = SanPham::where('id', $id)
             ->where('doanh_nghiep_id', $doanhNghiep->id)
             ->firstOrFail();
 
-        // Cập nhật thông tin cơ bản
         $sanPham->fill([
             'ten_san_pham' => $request->ten_san_pham,
             'mo_ta' => $request->mo_ta,
@@ -176,9 +321,7 @@ class SanPhamController extends Controller
             'loai_id' => $request->loai_id,
         ]);
 
-        // Nếu có ảnh mới → xóa ảnh cũ và cập nhật lại
         if ($request->hasFile('hinh_anh')) {
-            // Xóa ảnh cũ (nếu có)
             if (!empty($sanPham->hinh_anh)) {
                 $oldImages = json_decode($sanPham->hinh_anh, true);
                 if (is_array($oldImages)) {
@@ -188,7 +331,6 @@ class SanPhamController extends Controller
                 }
             }
 
-            // Lưu ảnh mới
             $paths = [];
             foreach ($request->file('hinh_anh') as $file) {
                 $paths[] = $file->store('sanpham', 'public');
@@ -202,9 +344,6 @@ class SanPhamController extends Controller
             ->route('doanhnghiep.sanpham.index')
             ->with('success', 'Cập nhật sản phẩm thành công!');
     }
-    /**
-     * ⚫ Xóa sản phẩm
-     */
     public function destroy($id)
     {
         $doanhNghiep = DoanhNghiep::where('user_id', Auth::id())->firstOrFail();
@@ -213,7 +352,6 @@ class SanPhamController extends Controller
             ->where('doanh_nghiep_id', $doanhNghiep->id)
             ->firstOrFail();
 
-        // Xóa ảnh trong storage
         if ($sanPham->hinh_anh) {
             $oldImages = json_decode($sanPham->hinh_anh, true);
             foreach ($oldImages as $old) {
@@ -226,26 +364,21 @@ class SanPhamController extends Controller
         return redirect()->route('doanhnghiep.sanpham.index')
             ->with('success', 'Xóa sản phẩm thành công!');
     }
-    /**
-     * 🟢 Hiển thị chi tiết sản phẩm
-     */
-    public function show($id)
+    public function show($id, $slug = null)
     {
         $sanPham = SanPham::with(['doanhNghiep', 'loaiSanPham', 'danhGia.user'])->findOrFail($id);
 
 
-        // 🟢 Lấy sản phẩm khác cùng doanh nghiệp **và cùng loại**
         $goiY = SanPham::where('doanh_nghiep_id', $sanPham->doanh_nghiep_id)
             ->where('loai_id', $sanPham->loai_id)
             ->where('id', '!=', $sanPham->id)
             ->where('trang_thai', 'con_hang')
             ->orderByDesc('gia')
-            ->take(4)
+            ->take(8)
             ->get();
 
-        // 🔄 Nếu chưa đủ 4 sản phẩm, lấy thêm cùng loại từ doanh nghiệp khác
-        if ($goiY->count() < 4) {
-            $thieu = 4 - $goiY->count();
+        if ($goiY->count() < 8) {
+            $thieu = 8 - $goiY->count();
 
             $boSung = SanPham::where('loai_id', $sanPham->loai_id)
                 ->where('id', '!=', $sanPham->id)
@@ -255,7 +388,6 @@ class SanPhamController extends Controller
                 ->take($thieu)
                 ->get();
 
-            // Gộp danh sách lại
             $goiY = $goiY->merge($boSung);
         }
 

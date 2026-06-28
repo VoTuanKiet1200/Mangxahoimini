@@ -1,6 +1,6 @@
 @extends('layouts.app')
 <link rel="stylesheet" href="{{ asset('public/css/dsbanbe.css') }}">
-@section('content')
+@section('full')
 <div class="container">
     <div class="dsbox-friends">
         <h3>Danh sách bạn bè</h3>

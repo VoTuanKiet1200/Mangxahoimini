@@ -13,24 +13,14 @@ return new class extends Migration
     {
         Schema::create('gio_hang', function (Blueprint $table) {
             $table->id();
-
-            // Khóa ngoại đến người dùng
             $table->foreignId('user_id')
                 ->constrained('users')
                 ->onDelete('cascade');
-
-            // Khóa ngoại đến sản phẩm
             $table->foreignId('san_pham_id')
                 ->constrained('san_pham')
                 ->onDelete('cascade');
-
-            // Số lượng sản phẩm, mặc định = 1
             $table->integer('so_luong')->default(1);
-
-            // Ngày thêm vào giỏ hàng
             $table->timestamp('ngay_them')->useCurrent();
-
-            // Thời gian tạo và cập nhật
             $table->timestamps();
         });
     }

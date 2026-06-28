@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container">
+<link rel="stylesheet" href="{{ asset('public/css/dsgybanbe.css') }}">
+@section('full')
+<div class="container-goiy">
     <h2 style="margin-bottom: 20px;">Gợi ý bạn bè</h2>
 
     @forelse($suggestions as $sg)
@@ -35,5 +36,3 @@
     </a>
 </div>
 @endsection
-
-<link rel="stylesheet" href="{{ asset('public/css/dsgybanbe.css') }}">

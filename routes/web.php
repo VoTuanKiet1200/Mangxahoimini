@@ -1,5 +1,8 @@
 <?php
 
+// php artisan reverb:start --host=127.0.0.1 --port=8080
+// php artisan queue:work
+// signaling>node server.js
 use Illuminate\Support\Facades\Route;
 
 // =======================
@@ -29,7 +32,12 @@ use App\Http\Controllers\DonHangDoanhNghiepController;
 use App\Http\Controllers\ThongKeController;
 use App\Http\Controllers\KhuyenMaiController;
 use App\Http\Controllers\DoanhNghiepBaiVietController;
-
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\CallController;
+use App\Http\Controllers\ZaloPayController;
+use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\DoanhNghiepThongBaoController;
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
@@ -38,27 +46,72 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register']);
 
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])->name('password.email');
 
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])->name('password.update');
 
+Route::get('/change-password', [UserController::class, 'showChangePasswordForm'])->name('password.change');
+Route::post('/change-password', [UserController::class, 'changePassword'])->name('password.change.submit');
+
+Route::get('/login/google', [LoginController::class, 'getGoogleLogin'])->name('google.login');
+Route::get('/login/google/callback', [LoginController::class, 'getGoogleCallback'])->name('google.callback');
+
+Route::get('login/facebook', [LoginController::class, 'facebookRedirect'])->name('facebook.redirect');
+Route::get('login/facebook/callback', [LoginController::class, 'facebookCallback']);
+
+Route::get('sanpham/load-more', [SanPhamController::class, 'loadMore'])
+    ->name('sanpham.loadmore');
+
+Route::get('/baiviet/load-more', [TrangChuController::class, 'loadMore'])
+    ->name('baiviet.loadmore');
+
+Route::get('/baiviet/video/load-more', [BaiVietController::class, 'loadMoreVideo'])
+    ->name('baiviet.video.loadmore');
+
+Route::get('/zalopay/pay/{orderId}', [ZaloPayController::class, 'createPayment'])
+    ->name('zalopay.pay');
+
+Route::post('/payment/zalopay/callback', [ZaloPayController::class, 'callback'])
+    ->name('zalopay.callback');
+
+Route::get('/payment/zalopay/result', [ZaloPayController::class, 'result'])
+    ->name('zalopay.result');
+Route::get('/zalopay/test/{orderId}/{status}', [ZaloPayController::class, 'testCallback'])
+    ->name('zalopay.test');
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->group(function () {
 
     Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::get('/nguoidung', [AdminController::class, 'index'])->name('admin.nguoidung');
     Route::patch('/user/{id}/toggle', [AdminController::class, 'toggleUser'])->name('admin.toggleUser');
-    Route::patch('/admin/user/{id}/role', [AdminController::class, 'updateRole'])->name('admin.updateRole');
+    Route::patch('/user/{id}/role', [AdminController::class, 'updateRole'])->name('admin.updateRole');
 
-    Route::get('/doanh-nghiep', [DoanhNghiepController::class, 'index'])->name('admin.doanhnghiep.index');
-    Route::patch('/doanh-nghiep/{id}/duyet', [DoanhNghiepController::class, 'approve'])->name('admin.doanhnghiep.duyet');
-    Route::patch('/doanh-nghiep/{id}/tu-choi', [DoanhNghiepController::class, 'reject'])->name('admin.doanhnghiep.tuchoi');
-    Route::get('/admin/doanhnghiep', [AdminController::class, 'nguoiDungDoanhNghiep'])
+    Route::get('/dangkydoanhnghiep', [AdminController::class, 'dangKyDoanhNghiep'])->name('admin.doanhnghiep.index');
+    Route::patch('/dangkydoanhnghiep/{id}/duyet', [DoanhNghiepController::class, 'approve'])->name('admin.doanhnghiep.duyet');
+    Route::patch('/dangkydoanhnghiep/{id}/tu-choi', [DoanhNghiepController::class, 'reject'])->name('admin.doanhnghiep.tuchoi');
+    Route::get('/doanhnghiep', [AdminController::class, 'nguoiDungDoanhNghiep'])
         ->name('admin.doanhnghiep.list');
+    Route::delete('/doanhnghiep/{id}', [AdminController::class, 'xoaDoanhNghiep'])->name('admin.doanhnghiep.xoa');
+
     Route::get('/loai-san-pham', [LoaiSanPhamController::class, 'index'])->name('admin.loaisp.danhsach');
     Route::post('/loai-san-pham/them', [LoaiSanPhamController::class, 'store'])->name('admin.loaisp.them');
     Route::patch('/loai-san-pham/sua/{id}', [LoaiSanPhamController::class, 'update'])->name('admin.loaisp.sua');
     Route::delete('/loai-san-pham/xoa/{id}', [LoaiSanPhamController::class, 'destroy'])->name('admin.loaisp.xoa');
 
-    Route::get('/baiviet', [BaiVietController::class, 'index'])->name('admin.baiviet');
+    Route::get('/profile', [AdminController::class, 'showProfile'])->name('admin.profile');
+
+    Route::get('/baiviet', [AdminController::class, 'baiViet'])->name('admin.baiviet');
     Route::delete('/baiviet/{id}', [BaiVietController::class, 'destroy'])->name('admin.baiviet.destroy');
+    Route::get('/baiviet/{id}', [AdminController::class, 'showBaiViet'])->name('admin.baiviet.chitiet');
+
+    Route::get('/thong-bao', [AdminController::class, 'create'])
+        ->name('admin.thongbao.create');
+
+    Route::post('/thong-bao', [AdminController::class, 'store'])
+        ->name('admin.thongbao.store');
+    Route::get('/ajax/cua-hang-theo-ma-gd', [AdminController::class, 'layCuaHangTheoMaGD'])
+        ->name('admin.ajax.cuahang_theo_ma_gd');
 });
 
 
@@ -68,6 +121,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/trangchu', [TrangChuController::class, 'index'])->name('trangchu');
 
     Route::get('/user/{id}', [UserController::class, 'show'])->name('user.show');
+    Route::get('/user/{id}/friends', [KetBanController::class, 'tatCaBanBeuser'])
+        ->name('user.friends');
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])
+        ->name('user.dashboard');
     Route::get('/profile', [UserController::class, 'showProfile'])->name('user.profile');
     Route::post('/profile', [UserController::class, 'updateProfile'])->name('user.profile.update');
     Route::get('/user/avatar', [UserController::class, 'showAvatarForm'])->name('user.avatar.form');
@@ -80,11 +137,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/baiviet/{id}', [BaiVietController::class, 'destroy'])->name('baiviet.destroy');
     Route::get('/bai-viet/{id}', [BaiVietController::class, 'show'])->name('baiviet.chitiet');
     Route::get('/video', [BaiVietController::class, 'tatCaVideo'])->name('bai-viet.video');
-    Route::get('/doanhnghiep/baiviet/tao', [App\Http\Controllers\DoanhNghiepBaiVietController::class, 'create'])
+    Route::get('/doanhnghiep/baiviet/tao', [DoanhNghiepBaiVietController::class, 'create'])
         ->name('doanhnghiep.baiviet.create');
 
-    Route::post('/doanhnghiep/baiviet/tao', [App\Http\Controllers\DoanhNghiepBaiVietController::class, 'store'])
+    Route::post('/doanhnghiep/baiviet/tao', [DoanhNghiepBaiVietController::class, 'store'])
         ->name('doanhnghiep.baiviet.store');
+
+    Route::get('/doanhnghiep/{id}/sanpham', [DoanhNghiepController::class, 'sanPhamCuaDN'])
+        ->name('doanhnghiep.sanpham.sanphamcuadn');
+
     Route::post('/binhluan', [BinhLuanController::class, 'store'])->name('binhluan.store');
     Route::get('/binhluan/{id}', [BinhLuanController::class, 'index'])->name('binhluan.index');
     Route::delete('/binhluan/{id}', [BinhLuanController::class, 'destroy'])->name('binhluan.destroy');
@@ -103,11 +164,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/story/clean', [StoryController::class, 'cleanExpired'])->name('story.clean');
     Route::delete('/story/{id}', [StoryController::class, 'destroy'])->name('story.destroy');
 
-    Route::get('/tin-nhan/{id}', [TinNhanController::class, 'show']);
-    Route::post('/tin-nhan/gui', [TinNhanController::class, 'send']);
-    Route::get('/kiemtra-tinnhan-moi', [TinNhanController::class, 'kiemTraMoi']);
-    Route::get('/danhdau-dadoc/{friend_id}', [TinNhanController::class, 'danhDauDaDoc']);
-    Route::delete('/tin-nhan/xoa/{id}', [TinNhanController::class, 'xoaTinNhan'])->name('tin-nhan.xoa');
+    Route::get('tin-nhan/{id}',        [TinNhanController::class, 'show']);
+    Route::post('tin-nhan/gui',        [TinNhanController::class, 'send']);
+    Route::get('kiemtra-tinnhan-moi',  [TinNhanController::class, 'kiemTraMoi']);
+    Route::get('danhdau-dadoc/{id}',   [TinNhanController::class, 'danhDauDaDoc']);
+    Route::delete('tin-nhan/xoa/{id}', [TinNhanController::class, 'xoaTinNhan']);
 
     Route::get('/lay-mau-chat/{friendId}', [MauTinNhanController::class, 'layMau']);
     Route::post('/luu-mau-chat', [MauTinNhanController::class, 'luuMau']);
@@ -148,7 +209,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/doanhnghiep/thongtin', [DoanhNghiepController::class, 'showThongTin'])->name('doanhnghiep.thongtin');
     Route::get('/doanhnghiep/{id}/edit', [DoanhNghiepController::class, 'edit'])->name('doanhnghiep.edit');
     Route::put('/doanhnghiep/{id}', [DoanhNghiepController::class, 'update'])->name('doanhnghiep.update');
+    Route::get('/doanhnghiep/don-hang', [DonHangDoanhNghiepController::class, 'index'])->name('doanhnghiep.donhang.index');
 
+    Route::get('/doanhnghiep/donhang/{id}', [DonHangDoanhNghiepController::class, 'show'])
+        ->name('doanhnghiep.donhang.show');
+
+    Route::put('/doanhnghiep/donhang/{id}', [DonHangDoanhNghiepController::class, 'updateTrangThai'])
+        ->name('doanhnghiep.donhang.update');
+
+    Route::put('/doanhnghiep/thanhtoan/{id}', [DonHangDoanhNghiepController::class, 'updateTrangThaiThanhToan'])
+        ->name('doanhnghiep.thanhtoan.update');
     Route::get('/doanhnghiep/thongke', [ThongKeController::class, 'index'])->name('doanhnghiep.thongke');
     Route::get('/doanhnghiep/sanpham/top-ban-chay', [ThongKeController::class, 'topBanChay'])->name('doanhnghiep.sanpham.top_ban_chay');
 
@@ -162,18 +232,25 @@ Route::middleware('auth')->group(function () {
         Route::delete('/sanpham/delete/{id}', [SanPhamController::class, 'destroy'])->name('doanhnghiep.sanpham.delete');
         Route::get('/sanpham/{id}/danhgia', [SanPhamController::class, 'xemDanhGia'])->name('doanhnghiep.sanpham.danhgia');
         Route::get('/sanpham/xuat', [SanPhamController::class, 'getXuat'])->name('doanhnghiep.sanpham.xuat');
+
+        Route::get('/doanh-nghiep/thong-bao', [DoanhNghiepThongBaoController::class, 'index'])
+            ->name('doanhnghiep.thongbao.index');
+
+        Route::post('/doanh-nghiep/thong-bao/{id}/doc', [DoanhNghiepThongBaoController::class, 'markAsRead'])
+            ->name('doanhnghiep.thongbao.read');
     });
 
-    Route::get('/don-hang', [DonHangDoanhNghiepController::class, 'index'])->name('doanhnghiep.donhang.index');
-    Route::get('/don-hang/{id}', [DonHangDoanhNghiepController::class, 'show'])->name('doanhnghiep.donhang.show');
-    Route::put('/don-hang/{id}', [DonHangDoanhNghiepController::class, 'updateTrangThai'])->name('doanhnghiep.donhang.update');
+
     Route::get('/donhang/thanhtoan-giohang', [DonHangController::class, 'hienThiFormThanhToan'])
         ->name('donhang.thanhtoanGioHang');
     Route::post('/donhang/dat-gio-hang', [DonHangController::class, 'datHangTuGioHang'])
         ->name('donhang.datGioHang');
 
+
+
+
     Route::get('/san-pham', [SanPhamController::class, 'index'])->name('sanpham.index');
-    Route::get('/sanpham/{id}', [SanPhamController::class, 'show'])->name('sanpham.chitiet');
+    Route::get('/sanpham/{id}-{slug}', [SanPhamController::class, 'show'])->name('sanpham.chitiet');
     Route::post('/sanpham/nhap', [SanPhamController::class, 'postNhap'])->name('sanpham.nhap');
 
     Route::get('/giohang', [GioHangController::class, 'index'])->name('giohang.index');
@@ -184,12 +261,20 @@ Route::middleware('auth')->group(function () {
     Route::patch('/giohang/{id}/tang', [GioHangController::class, 'tang'])->name('giohang.tang');
     Route::patch('/giohang/{id}/giam', [GioHangController::class, 'giam'])->name('giohang.giam');
     Route::post('/dat-hang-gio-hang', [DonHangController::class, 'datHangTuGioHang'])->name('donhang.datGioHang');
-
+    Route::post('/giohang/checkout-selected', [GioHangController::class, 'checkoutSelected'])
+        ->name('giohang.checkoutSelected');
+    // Chi tiết + hủy đơn hàng (USER)
+    Route::get('/donhang/chi-tiet/{id}', [DonHangController::class, 'chiTiet'])->name('donhang.chitiet');
+    Route::post('/donhang/{id}/huy', [DonHangController::class, 'huyDon'])->name('donhang.huy');
 
     Route::get('/donhang/muangay/{id}', [DonHangController::class, 'showForm'])->name('donhang.muangay');
 
     Route::post('/donhang/luu', [DonHangController::class, 'store'])->name('donhang.store');
     Route::get('/donhang/da-mua', [DonHangController::class, 'daMua'])->name('donhang.daMua');
+    Route::get('/donhang/thanh-cong', [DonHangController::class, 'thanhCong'])->name('donhang.thanhcong');
+
+    // Route::view('/don-hang/thanh-cong', 'donhang.thanhcong')
+    //     ->name('donhang.thanhcong');
     Route::delete('/donhang/{id}/xoa', [DonHangController::class, 'destroy'])->name('donhang.xoa');
 
     Route::post('/thong-bao/danh-dau-da-doc', [ThongBaoController::class, 'danhDauDaDoc'])->name('thongbao.danhdau');
@@ -198,7 +283,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/danhgia/{id}/reply', [DanhGiaSanPhamController::class, 'reply'])
         ->name('danhgia.reply');
 
-    Route::resource('khuyenmai', KhuyenMaiController::class);
+    Route::resource('/doanhnghiep/khuyenmai', KhuyenMaiController::class);
+
+    Route::post('/call/signal', [CallController::class, 'signal']);
 
     Route::get('/sidebar', [SidebarController::class, 'index'])->name('sidebar');
     Route::get('/tim-kiem', [TimkiemController::class, 'index'])->name('timkiem');

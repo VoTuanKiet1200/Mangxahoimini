@@ -1,439 +1,450 @@
+html,
 body {
+    height: 100%;
     margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
+    overflow: hidden;
+
 }
 
-body.dark-mode,
-html.dark-mode {
-    background: #18191a;
-    color: #e4e6eb;
+.page-videos {
+    height: 100vh;
+    overflow: hidden;
 }
 
+.page-videos .container-dsvd {
+    height: 100vh;
+    overflow-y: auto;
+    scroll-padding-top: 75px;
+}
+
+.dark-mode .reaction-dsvideo .reaction-summary .reaction-count,
+.dark-mode .post-header-dsvideo .user-link {
+    color: #fff !important;
+}
 
 .dark-mode .post-box {
-    background: #242526;
-    color: #e4e6eb;
-    box-shadow: none;
+    background-color: #333;
 }
 
-.dark-mode .post-header a {
-    color: #e4e6eb;
+.dark-mode .reaction-dsvideo button,
+.dark-mode .reaction-dsvideo .like-btn,
+.dark-mode .reaction-dsvideo .comment-btn,
+.dark-mode .reaction-dsvideo .share-btn {
+    background-color: #666666d0;
 }
 
-.container {
-    width: 100%;
-    max-width: 700px;
-    padding: 10px 15px;
+.container-dsvd {
+    max-width: 600px;
     margin: 0 auto;
+    height: 100vh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+
 }
 
-.avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-right: 10px;
-    border: 2px solid #ddd;
-    flex-shrink: 0;
+.container-dsvd::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
 }
 
 .post-box {
-    background-color: #fff;
-    border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    height: 100vh;
     width: 100%;
-}
-
-.user-info {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 15px;
+    scroll-snap-align: start;
+    box-sizing: border-box;
     display: flex;
+    flex-direction: column;
     align-items: center;
-}
-
-.post-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-
+    justify-content: flex-start;
+    position: relative;
+    background: #ffffff;
 
 }
 
-.post-header a {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: #050505;
-}
-
-.post-header strong {
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1;
-
-}
-
-.ngay-tao {
-    margin-left: auto;
-    font-weight: normal;
-    color: gray;
-    font-size: 14px;
-}
-
-.xoa_bd {
-    background-color: #ffffff;
-    margin-left: 10px;
-}
-
-.btn_xoabd {
-    background-color: transparent;
-    color: #b95454;
-}
-
-.btn_xoabd:hover {
-    background-color: rgb(100, 97, 138);
-}
-
-
-.post-box .user-card form button {
-    background-color: #41618b;
-    border: none;
-    color: #fff;
-    padding: 10px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 14px;
-    transition: background 0.3s;
-}
-
-.post-box .user-card form button:hover {
-    background-color: #0d62d0;
-    transform: scale(1.05);
-}
-
-.post-actions {
+.video-wrapper {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 9/16;
+    background: #ffffff;
+    overflow: hidden;
     display: flex;
     justify-content: center;
-    gap: 10px;
-    margin-top: 10px;
+    align-items: center;
+    margin-top: 50px;
 }
 
-.post-actions button {
-    padding: 8px 15px;
-    font-size: 14px;
+.video-wrapper .auto-play-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+.reaction-dsvideo {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 20;
+}
+
+.reaction-dsvideo .post-actions {
+    display: flex;
+    flex-direction: column !important;
+    align-items: center;
+    gap: 12px;
+
+}
+
+.reaction-options {
+    left: auto !important;
+    right: 55px !important;
+    transform-origin: right center !important;
+}
+
+.reaction-dsvideo button,
+.reaction-dsvideo .like-btn,
+.reaction-dsvideo .comment-btn,
+.reaction-dsvideo .share-btn {
+    width: 46px;
+    height: 46px;
+    background: rgba(48, 48, 48, 0.616);
+    backdrop-filter: blur(4px);
+    border-radius: 50%;
     border: none;
-    background-color: #e0e0e0;
-    color: rgb(0, 0, 0);
-    border-radius: 5px;
-    cursor: pointer;
-    transition: 0.3s;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    padding: 0;
 }
 
-.post-actions button:hover {
-    background-color: #afc3d1;
+.reaction-dsvideo .like-btn {
+    margin-bottom: 25px;
 }
 
-.post-actions form {
-    display: inline;
+.reaction-dsvideo .reaction-icon {
+    display: none;
 }
 
-.post-actions .comment-btn {
-    width: 450px;
-}
-
-.auto-play-video {
-    border-radius: 8px;
-    width: 80%;
-    height: auto;
-    max-height: 700px;
+.reaction-dsvideo .icon-cx {
+    width: 24px;
+    height: 24px;
     display: block;
-    margin: 0 auto 10px auto;
+    margin: 0 auto;
+}
+
+.reaction-dsvideo .comment-btn,
+.reaction-dsvideo .like-btn,
+.reaction-dsvideo .share-btn {
+    font-size: 0;
+
+}
+
+.reaction-dsvideo .comment-btn i,
+.reaction-dsvideo .like-btn i,
+.reaction-dsvideo .share-btn i {
+    font-size: 20px;
+
+    display: block;
+    margin: 0 auto;
+
+}
+
+.reaction-dsvideo .icon-cx {
+    margin: 0 auto;
+    margin-left: 11px;
+}
+
+.reaction-dsvideo .reaction-summary {
+    position: absolute;
+    top: 55px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.reaction-dsvideo .reaction-summary .reaction-icon {
+    display: none;
+}
+
+.reaction-dsvideo .reaction-summary .reaction-count {
+    font-size: 16px;
+    color: #000000;
+    font-weight: 600;
+    display: block;
+}
+
+.linksp {
+    background-color: #000;
+}
+
+
+.post-header-dsvideo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+
+}
+
+.post-header-dsvideo .user-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #000;
+}
+
+.avatar-dsvideo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     object-fit: cover;
 }
 
-.like_binhluan {
-    display: flex;
+.noi-dung-dsvideo {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #333;
+}
+
+.post-info.in-video {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 28.5%;
+    max-width: 420px;
+    width: 100%;
+    margin-top: 0;
+    z-index: 2;
+    color: #fff;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    background-color: #00000000;
+}
+
+.post-info.in-video .post-header-dsvideo .user-link,
+.post-info.in-video .post-header-dsvideo .user-link strong,
+.post-info.in-video .ngay-tao,
+.post-info.in-video .noi-dung-dsvideo {
+    color: #fff;
+}
+
+.post-info.in-video .avatar-dsvideo {
+    border: 2px solid rgba(255, 255, 255, 0.7);
+}
+
+.post-info.in-video .linksp {
+    display: inline-flex;
     align-items: center;
-    padding: 0 10px;
-    margin-top: 5px;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.post-info.in-video .linksp i {
     font-size: 14px;
 }
 
-.right-group {
-    margin-left: auto;
-    display: flex;
-    gap: 15px;
+.noidung-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 0 16px;
 }
 
-.like-reaction {
+.noidung-overlay.active {
+    display: flex;
+}
+
+.noidung-overlay-inner {
+    background: rgb(255, 255, 255);
+    color: #030303;
+    max-width: 500px;
+    width: 100%;
+    max-height: 70vh;
+    border-radius: 10px;
+    padding: 16px 18px 20px;
+    box-sizing: border-box;
+    position: relative;
+    overflow-y: auto;
+}
+
+.noidung-overlay-close {
+    position: absolute;
+    top: -5px;
+    right: 0px;
+    background: none;
+    border: none;
+    color: #cc4d4d;
+    font-size: 32px;
+    cursor: pointer;
+}
+
+.noidung-overlay-text {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.toggle-noidung-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.post-info.in-video .toggle-noidung-btn {
+    color: #fff;
+}
+
+.dark-mode .reaction-summary {
+    color: #fff;
+}
+
+.reaction-box {
     position: relative;
     display: inline-block;
 }
 
-.reaction-popup {
-    display: none;
+
+
+
+.reaction-options {
     position: absolute;
-    bottom: 100%;
-    left: 0;
-    background: #00000081;
-    padding: 5px 10px;
-    border-radius: 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    white-space: nowrap;
-    z-index: 10;
+    bottom: 50%;
+    left: 120%;
+    transform: translateY(50%);
+    background: #fff;
+    border-radius: 12px;
+    padding: 6px 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease-in-out;
+    z-index: 100;
 }
 
-.like-reaction:hover .reaction-popup {
-    display: block;
-}
-
-.reaction-popup span {
-    font-size: 24px;
-    display: inline-block;
-    margin: 0 5px;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.reaction-popup span:hover {
-    transform: translateY(-8px) scale(1.2);
+.reaction-box:hover .reaction-options,
+.reaction-box.active .reaction-options {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(50%) scale(1);
 }
 
 .reaction-summary {
-    position: relative;
-    display: inline-block;
-    margin-right: 5px;
-    cursor: pointer;
-}
-
-.reaction-detail-popup {
-    position: absolute;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #ffffff;
-    background: #000000a6;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    padding: 10px;
-    z-index: 999;
-    white-space: nowrap;
-}
-
-.overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 9999;
+    margin-top: 6px;
     display: flex;
-    justify-content: center;
     align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: #000;
 }
 
-.overlay-content {
-    background: #fff;
-    padding: 20px;
-    width: 500px;
-    overflow-y: auto;
-    border-radius: 8px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 80%;
-    max-height: 80%;
-    padding-bottom: 70px;
+.reaction-icon {
+    font-size: 16px;
+    margin-right: 2px;
 }
 
-.comment-item {
-    display: flex;
-    align-items: flex-start;
-    margin-bottom: 10px;
+.reaction-count {
+    font-size: 14px;
+    font-weight: 500;
 }
 
-.overlay-content video {
-    max-width: 100%;
-    max-height: 500px;
-    width: 80%;
-    height: 80%;
-    border-radius: 8px;
-    display: block;
-    margin: 0 auto 10px auto;
-    object-fit: contain;
-}
-
-#comments-area {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 0;
-    margin-right: 0;
-    scrollbar-width: thin;
-    scrollbar-color: #ccc transparent;
-}
-
-#comments-area::-webkit-scrollbar {
-    width: 6px;
-}
-
-#comments-area::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-#comments-area::-webkit-scrollbar-thumb {
-    background-color: #ccc;
-    border-radius: 3px;
-}
-
-
-.comment-content {
-    background-color: #f0f2f5;
-    padding: 10px 12px;
-    border-radius: 18px;
-    max-width: 500px;
-    display: flex;
-    flex-direction: column;
-}
-
-.close-btn1 {
-    position: absolute;
-    top: 20px;
-    right: 50px;
-    font-size: 24px;
+.reaction-btn {
+    border: none;
+    background: transparent !important;
     cursor: pointer;
+    margin-top: 10px;
+    font-size: 0;
+    padding: 0;
 
 }
 
-.close-btn1:hover {
-    color: #9b3f3f;
+
+.like-btn {
+    font-size: 16px;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.like-btn:hover {
+    color: #1877f2;
     transform: scale(1.05);
 }
 
-.binh_luan {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    background: #fff;
-    padding-top: 10px;
-    display: flex;
-    gap: 10px;
-    z-index: 10;
-    border-top: 1px solid #ccc;
+.like-btn span {
+    font-size: 22px;
+    line-height: 1;
 }
 
-.viet_bl {
-    flex: 1;
-    padding: 10px 15px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+.icon-cx {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
 }
 
-.viet_bl:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+.reaction-options .reaction-btn img.icon-cx {
+    width: 32px;
+    height: 32px;
+    margin: 0 -7px;
+    transition: transform 0.2s;
 }
 
-.gui_bl {
-    background-color: #007bff;
-    color: white;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 14px;
-    margin-left: 10px;
-    transition: background-color 0.3s ease;
+.remove-react {
+    margin-bottom: 14px;
 }
 
-.gui_bl:hover {
-    background-color: #0056b3;
-}
-
-
-.comment-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    margin-right: 10px;
-}
-
-
-.comment-form {
-    margin-top: 10px;
-    display: flex;
-
-}
-
-.comment-form input {
-    flex: 1;
-    padding: 5px;
-    margin-right: 5px;
-}
-
-.post-container {
-    width: 600px;
-    margin: 30px auto;
-    background: #fff;
-    padding: 15px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.post-header {
-    display: flex;
-    align-items: center;
-}
-
-.post-header img {
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    margin-right: 10px;
-}
-
-.post-content {
-    margin: 10px 0;
-}
-
-.post-video {
-    width: 100%;
-    max-height: 400px;
-}
-
-.like_binhluan {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    margin-top: 8px;
+.reaction-options .reaction-btn:hover img.icon-cx {
+    transform: scale(1.3);
 }
 
 .reaction-summary {
-    position: relative;
-    margin-right: 5px;
-    display: inline-block;
+    transition: 0.3s;
 }
 
-.reaction-detail-popup {
-    position: absolute;
-    top: 25px;
-    left: 0;
-    background: #f1f1f1;
-    padding: 5px 10px;
-    border-radius: 5px;
-    display: none;
-    z-index: 99;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+.reaction-summary.updated {
+    transform: scale(1.2);
 }
 
-.reaction-summary:hover .reaction-detail-popup {
-    display: block;
+.animate-react {
+    transform: scale(1.2);
+    transition: 0.2s;
+}
+
+.luotxem {
+    text-align: end;
 }

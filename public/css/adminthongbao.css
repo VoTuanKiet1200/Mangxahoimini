@@ -1,0 +1,166 @@
+.notify-management {
+
+    margin: 0 auto;
+}
+
+.admin-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    margin-bottom: 16px;
+}
+
+.notify-header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notify-page-title {
+    font-size: 20px;
+    margin: 0 0 4px;
+}
+
+.notify-page-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+}
+
+.notify-form-card {
+    margin-top: 8px;
+}
+
+.alert-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.alert-success {
+    background: #e6f6ea;
+    color: #227a3a;
+}
+
+.alert-error {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.notify-block {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+
+.notify-block-title {
+    font-size: 16px;
+    margin: 0 0 4px;
+}
+
+.notify-block-desc {
+    font-size: 13px;
+    color: #777;
+    margin: 0 0 10px;
+}
+
+.notify-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.notify-field {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+}
+
+.notify-field-small {
+    flex: 0 0 160px;
+}
+
+.notify-field-flex {
+    flex: 1 1 auto;
+}
+
+.notify-label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.notify-input {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.notify-input:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 1px rgba(13, 110, 253, 0.15);
+}
+
+.notify-shop-info {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+}
+
+.notify-help {
+    font-size: 12px;
+    color: #777;
+    margin-top: 4px;
+}
+
+.notify-actions {
+    margin-top: 16px;
+    text-align: right;
+}
+
+.notify-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.notify-btn-primary {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.notify-btn-primary:hover {
+    background: #0b5ed7;
+}
+
+.notify-btn-secondary {
+    background: #f1f3f5;
+    color: #333;
+}
+
+.notify-btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.notify-btn:active {
+    transform: translateY(1px);
+}
+
+.notify-text-success {
+    color: #227a3a;
+}
+
+.notify-text-error {
+    color: #b42318;
+}

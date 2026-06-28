@@ -13,9 +13,14 @@ $thongBaos = Auth::check()
 $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
 @endphp
 
-<nav class="navbar" data-aos="fade-down">
+<nav class="navbar">
     <div class="nav-left">
-        <a href="/MangXaHoiMiNi/trangchu" class="navbar-logo">Mạng XH</a>
+        <a href="/MangXaHoiMiNi/trangchu" class="navbar-logo">
+            <img src="{{ asset('public/uploads/icons/metamini.png') }}" alt="MetaMini" class="logo-img">
+            <span class="logo-text">MetaMini</span>
+
+        </a>
+
         <div class="search-container">
             <a href="javascript:void(0)"
                 title="Tìm kiếm"
@@ -37,8 +42,6 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
             class="icon-link {{ request()->is('MangXaHoiMiNi/trangchu') ? 'active' : '' }}">
             <i class="bi bi-house-door-fill"></i>
         </a>
-
-
         <a href="{{ route('nhom.index') }}"
             title="Nhóm"
             class="icon-link {{ request()->routeIs('nhom.index') ? 'active' : '' }}">
@@ -51,10 +54,10 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
             <i class="bi bi-play-btn-fill"></i>
         </a>
 
-        <a href="dam_th.php"
-            title="Trò chơi"
-            class="icon-link <?= basename($_SERVER['PHP_SELF']) == 'dam_thoai.php' ? 'active' : '' ?>">
-            <i class="bi bi-controller"></i>
+        <a href="{{ route('sanpham.index') }}"
+            title="Cart"
+            class="icon-link {{ request()->routeIs('sanpham.index') ? 'active' : '' }}">
+            <i class="bi bi-cart-fill"></i>
         </a>
     </div>
 
@@ -103,16 +106,32 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
         <div class="cart-container">
             <div class="cart-icon" id="cartIcon" onclick="toggleCart()">
                 <i class="bi bi-cart3"></i>
-                @if($tongSoLuongGioHang > 0)
-                <span class="dot" id="cartDotgh">{{ $tongSoLuongGioHang }}</span>
-                @endif
+                <span class="dot" id="cartDotgh">{{ $tongSoLuongGioHang ?? 0 }}</span>
             </div>
             <div id="cart-box" class="cart-box">
                 <h4>Giỏ hàng</h4>
 
+                <div class="cart-select-all" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="cartSelectAll">
+                    <label for="cartSelectAll">Chọn tất cả</label>
+                </div>
 
                 @forelse($gioHangMini as $item)
-                <div class="cart-item" onclick="goToProduct('{{ route('sanpham.chitiet', $item->sanPham->id) }}')">
+                <div class="cart-item" onclick="goToProduct('{{ route('sanpham.chitiet', ['id' => $item->sanPham->id, 'slug' => $item->sanPham->ten_san_pham_slug]) }}')">
+                    <div class="cart-check" onclick="event.stopPropagation()">
+                        @php
+                        $km = $item->sanPham->khuyenMaiHienTai()->first();
+                        $giaTinh = $km ? $item->sanPham->gia_sau_khuyen_mai : $item->sanPham->gia;
+                        @endphp
+
+                        <input
+                            type="checkbox"
+                            class="cart-select"
+                            value="{{ $item->id }}"
+                            data-unit="{{ $giaTinh }}"
+                            data-qty="{{ $item->so_luong }}">
+
+                    </div>
                     @php
                     $images = is_array($item->sanPham->hinh_anh)
                     ? $item->sanPham->hinh_anh
@@ -157,14 +176,31 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
                 @empty
                 <p class="empty">Giỏ hàng trống.</p>
                 @endforelse
-                <div class="cart-footer">
-                    <a href="{{ route('giohang.index') }}" class="btn-view-cart">Xem tất cả</a>
+                <div class="cart-footer" onclick="event.stopPropagation()">
+                    <div class="selected-summary">
+                        <span class="selected-dachon">Đã chọn: <b id="selectedCount">0</b></span> |
+                        <span class="selected-tong">Tổng: <b id="selectedTotal">0₫</b></span>
+                    </div>
+
+                    <div class="checkout-alert" id="checkoutAlert" style="display:none;">
+                        Vui lòng chọn sản phẩm muốn xem.
+                    </div>
+
+                    <form id="checkoutSelectedForm" method="POST" action="{{ route('giohang.checkoutSelected') }}">
+                        @csrf
+                        <div id="selectedInputs"></div>
+                        <button type="submit" id="btnCheckoutSelected" class="btn-checkout-nv" disabled>
+                            <i class="bi bi-cart-check"></i> Xem sản phẩm
+                        </button>
+                    </form>
                 </div>
+
+
             </div>
 
         </div>
 
-        <!-- Ảnh đại diện -->
+
         <img src="{{ Auth::user()->anh_dai_dien 
               ? asset('storage/app/public/' . Auth::user()->anh_dai_dien) 
               : asset('public/uploads/default.png') }}"
@@ -172,60 +208,64 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
             class="avatar1"
             onclick="toggleDropdown()">
 
-        <!-- Dropdown -->
+
         <div id="dropdownMenu" class="dropdown-menu">
             <ul>
-                <!-- Quản lý (chỉ admin) -->
+
                 @if(Auth::user()->role === 'admin')
                 <li class="dropdown-item">
                     <a href="{{ route('admin.dashboard') }}">Quản lý</a>
                 </li>
-                <li class="dropdown-item">
-                    <a href="{{ route('admin.doanhnghiep.index') }}">Quản lý doanh nghiệp</a>
-                </li>
-                <li class="dropdown-item">
-                    <a href="{{ route('admin.loaisp.danhsach') }}">
-                        Quản lý loại sản phẩm
-                    </a>
-                </li>
+
                 @endif
                 @if(Auth::user()->role === 'doanh_nghiep')
 
                 <li class="dropdown-item">
                     <a href="{{ route('doanhnghiep.quanly') }}">
-                        Quản lý doanh nghiệp
+                        <i class="bi bi-building-fill"></i> Quản lý cửa hàng
                     </a>
                 </li>
                 @endif
                 <li class="dropdown-item">
                     <a href="{{ route('user.show', Auth::id()) }}">
-                        Trang cá nhân
+                        <i class="bi bi-person-circle"></i> Trang cá nhân
                     </a>
                 </li>
 
-                <li class="dropdown-item">
-                    <a href="{{ route('user.profile') }}">
-                        Chỉnh sửa thông tin
-                    </a>
-                </li>
 
+
+                @auth
+                @if(auth()->user()->role !== 'doanh_nghiep')
                 <li class="dropdown-item">
                     <a href="{{ route('doanhnghiep.create') }}">
-                        Đăng ký doanh nghiệp
+                        <i class="bi bi-pencil-square"></i> Đăng ký Dnghiệp
+                    </a>
+                </li>
+                @endif
+                @endauth
+
+
+                <li class="dropdown-item">
+                    <a href="{{ route('password.change') }}">
+                        <i class="bi bi-pencil-fill"></i> Đổi mật khẩu
+                    </a>
+                </li>
+                <li class="dropdown-item">
+                    <a href="{{ route('user.dashboard', Auth::id()) }}">
+                        <i class="bi bi-gear-fill"></i> Cài đặt
                     </a>
                 </li>
 
 
-                <!-- Chế độ tối -->
                 <li class="dropdown-item">
-                    <button type="button" id="toggle-dark">Chế độ tối</button>
+                    <button type="button" id="toggle-dark"><i class="bi bi-moon-stars-fill"></i> Chế độ tối</button>
                 </li>
 
-                <!-- Đăng xuất -->
+
                 <li class="dropdown-item">
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" style="color:red;" class="logout-btn">Đăng xuất</button>
+                        <button type="submit" style="color:red;" class="logout-btn"><i class="bi bi-door-closed-fill"></i> Đăng xuất</button>
                     </form>
                 </li>
             </ul>
@@ -299,99 +339,68 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const dot = document.getElementById("cartDotgh");
-        const cartViewed = localStorage.getItem("cartViewed"); // trạng thái xem giỏ hàng
-
-        // Ẩn dot nếu số 0 hoặc đã xem giỏ hàng rồi
-        if (dot) {
-            const quantity = parseInt(dot.textContent);
-            if (quantity === 0 || cartViewed === "true") {
-                dot.style.display = "none";
-            }
-        }
+        if (dot) dot.style.display = "block";
     });
 
-    const navLinks = document.querySelectorAll('.nav-center .icon-link');
 
+    const navLinks = document.querySelectorAll('.nav-center .icon-link');
     navLinks.forEach(link => {
-        // Active dựa trên click
         link.addEventListener('click', function() {
             navLinks.forEach(l => l.classList.remove('active'));
             this.classList.add('active');
         });
 
-        // Active dựa trên URL khi load
         if (link.href === window.location.href) {
             navLinks.forEach(l => l.classList.remove('active'));
             link.classList.add('active');
         }
     });
 
-
     function toggleCart() {
         const cartBox = document.getElementById("cart-box");
         const overlay = document.getElementById("overlay-cart");
-        const dot = document.getElementById("cartDotgh");
 
         const isOpen = cartBox.style.display === "block";
 
-        if (isOpen) {
-            // 🔹 Đóng giỏ hàng
-            cartBox.style.display = "none";
-            overlay.style.display = "none";
 
-            // Nếu có sản phẩm thì hiển thị dot lại
-            if (dot && parseInt(dot.textContent) > 0) {
-                dot.style.display = "block";
-            }
-        } else {
-            // 🔹 Mở giỏ hàng
-            cartBox.style.display = "block";
-            overlay.style.display = "block";
-
-            // Khi mở lần đầu → đánh dấu đã xem
-            localStorage.setItem("cartViewed", "true");
-
-            // Ẩn dot khi mở
-            if (dot) dot.style.display = "none";
-        }
+        cartBox.style.display = isOpen ? "none" : "block";
+        overlay.style.display = isOpen ? "none" : "block";
     }
 
-    // Khi click ra ngoài overlay → đóng giỏ hàng
     document.getElementById("overlay-cart").addEventListener("click", () => {
         document.getElementById("cart-box").style.display = "none";
         document.getElementById("overlay-cart").style.display = "none";
     });
 
 
-    function hienDotGioHang(quantity = 1) {
+    function hienDotGioHang(quantity = null) {
         const cartIcon = document.getElementById("cartIcon");
         if (!cartIcon) return;
 
         let dot = document.getElementById("cartDotgh");
-
         if (!dot) {
             dot = document.createElement("span");
             dot.id = "cartDotgh";
             dot.classList.add("dot");
             cartIcon.appendChild(dot);
+            dot.textContent = "0";
         }
 
-        // ✅ Cập nhật số lượng hiển thị
-        dot.textContent = quantity;
 
-        // ✅ Reset trạng thái đã xem vì có sản phẩm mới
-        localStorage.setItem("cartViewed", "false");
-
-        dot.style.display = "block";
+        let current = parseInt(dot.textContent || "0", 10);
+        if (quantity === null) {
+            current += 1;
+        } else {
+            current = quantity;
+        }
+        dot.textContent = current;
+        dot.style.display = current > 0 ? "block" : "none";
     }
 
-    function goToProduct(url) {
-        window.location.href = url;
-    }
-</script>
-<script>
+
+
     async function updateQuantity(event, form) {
-        event.preventDefault(); // chặn reload
+        event.preventDefault();
         event.stopPropagation();
 
         const url = form.action;
@@ -411,15 +420,133 @@ $coThongBaoMoi = $thongBaos->where('da_doc', 0)->count() > 0;
             const data = await response.json();
 
             if (data.deleted) {
-                itemRow.remove(); // xóa khỏi giao diện nếu bị xóa
+                itemRow.remove();
             } else if (data.success) {
                 qtySpan.textContent = data.so_luong;
                 total.textContent = data.tong;
             }
+
+            // 🔹 Cập nhật dot tổng số lượng hiện có
+            const allQty = Array.from(document.querySelectorAll(".qty"))
+                .reduce((sum, el) => sum + parseInt(el.textContent || 0), 0);
+            hienDotGioHang(allQty);
         } catch (error) {
             console.error("Lỗi cập nhật giỏ hàng:", error);
         }
 
-        return false; // không submit thật
+        return false;
     }
+
+    function goToProduct(url) {
+        window.location.href = url;
+    }
+</script>
+<script>
+    function formatVND(n) {
+        return (n || 0).toLocaleString('vi-VN') + '₫';
+    }
+
+    function calcSelected() {
+        const checks = Array.from(document.querySelectorAll(".cart-select"));
+        let count = 0,
+            total = 0;
+
+        checks.forEach(chk => {
+            if (chk.checked) {
+                count++;
+                const unit = parseInt(chk.dataset.unit || "0", 10);
+                const qty = parseInt(chk.dataset.qty || "0", 10);
+                total += unit * qty;
+            }
+        });
+
+        const countEl = document.getElementById("selectedCount");
+        const totalEl = document.getElementById("selectedTotal");
+        const btn = document.getElementById("btnCheckoutSelected");
+
+        if (countEl) countEl.textContent = count;
+        if (totalEl) totalEl.textContent = formatVND(total);
+        if (btn) btn.disabled = false; // luôn cho bấm
+
+
+        // sync select-all
+        const selectAll = document.getElementById("cartSelectAll");
+        if (selectAll) {
+            const all = checks.length > 0 && checks.every(c => c.checked);
+            const any = checks.some(c => c.checked);
+            selectAll.indeterminate = (!all && any);
+            selectAll.checked = all;
+        }
+    }
+
+    document.addEventListener("change", (e) => {
+        if (e.target.classList.contains("cart-select")) {
+            calcSelected();
+        }
+        if (e.target.id === "cartSelectAll") {
+            const checks = document.querySelectorAll(".cart-select");
+            checks.forEach(c => c.checked = e.target.checked);
+            calcSelected();
+        }
+    });
+
+    // submit: tạo hidden inputs selected[]
+    // submit: tạo hidden inputs selected[]
+    document.addEventListener("submit", (e) => {
+        if (e.target && e.target.id === "checkoutSelectedForm") {
+            const container = document.getElementById("selectedInputs");
+            const alertBox = document.getElementById("checkoutAlert");
+
+            container.innerHTML = "";
+
+            const selected = Array.from(document.querySelectorAll(".cart-select:checked"))
+                .map(c => c.value);
+
+            // ❌ chưa chọn -> hiện thông báo + chặn submit
+            if (selected.length === 0) {
+                e.preventDefault();
+
+                if (alertBox) {
+                    alertBox.style.display = "block";
+                    clearTimeout(window.__checkoutAlertTimer);
+                    window.__checkoutAlertTimer = setTimeout(() => {
+                        alertBox.style.display = "none";
+                    }, 2500);
+                } else {
+                    alert("Vui lòng chọn sản phẩm muốn xem.");
+                }
+                return false;
+            }
+
+            // ✅ có chọn -> tạo hidden inputs
+            selected.forEach(id => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "selected[]";
+                input.value = id;
+                container.appendChild(input);
+            });
+        }
+    });
+
+
+    // ✅ cập nhật lại selected total khi mở giỏ hoặc sau load
+    document.addEventListener("DOMContentLoaded", () => calcSelected());
+
+    // ✅ Hook vào updateQuantity của bạn: sau khi update qty => update dataset + recalc
+    const _oldUpdateQuantity = window.updateQuantity;
+    window.updateQuantity = async function(event, form) {
+        const result = await _oldUpdateQuantity(event, form);
+
+        // cố gắng sync dataset qty theo UI hiện tại
+        const itemRow = form.closest(".cart-item");
+        if (itemRow) {
+            const qtySpan = itemRow.querySelector(".qty");
+            const chk = itemRow.querySelector(".cart-select");
+            if (chk && qtySpan) chk.dataset.qty = qtySpan.textContent.trim();
+        }
+        calcSelected();
+
+        return result;
+    };
 </script>

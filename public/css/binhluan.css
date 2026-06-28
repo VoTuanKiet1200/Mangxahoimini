@@ -41,6 +41,7 @@
 }
 
 .overlay-content {
+    margin-top: 75px;
     background: #ffffff;
     color: #000000;
     padding: 20px;
@@ -130,6 +131,7 @@
     font-size: 12px;
     color: #65676b;
     margin-top: 3px;
+
 }
 
 
